@@ -1,5 +1,5 @@
 ## Various utilities for internal use in the library.
-import std/[strformat, strutils, unicode, streams, tables, macros, sets]
+import std/[strformat, strutils, unicode, streams, tables, macros, sets, options]
 import unicodedb/widths
 import graphemes
 
@@ -12,7 +12,7 @@ type
 
   Object* = (
     (object or tuple) and not KdlSome and not SomeTable and not List and not Value and
-    not SomeSet
+    not SomeSet and not Option
   )
   List* = (array or seq)
   Value* = (SomeNumber or string or bool) #  or range

@@ -10,15 +10,15 @@ jobs:
     runs-on: ubuntu-latest  
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Cache nimble
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.nimble
           key: ${{ runner.os }}-nimble-${{ hashFiles('*.nimble') }}
       - uses: jiro4989/setup-nim-action@v2
         with:
-          nim-version: '2.0.0'
+          nim-version: 'stable'
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Generate
         run: |

@@ -16,6 +16,8 @@
   int64.
 - `setTo` converts between number kinds, as documented.
 - `nimble docs` runs again.
+- On Nim 2.0, `Option` fields now decode and encode; they always came back
+  `none`.
 
 ### Changed
 - The parser no longer allocates for whitespace, copies subtrees as it
@@ -23,6 +25,7 @@
 - Removed the unused `kdl/format` and `kdl/internal_types` modules.
 - Dropped `-d:danger`, `-march=native`, and `-ffast-math` from the nimble
   file. `-ffast-math` printed `#nan` as `nan`.
+- CI tests Nim 2.0.0, stable, and devel on Linux and Windows.
 - Synced the test suite with kdl-org/kdl. Three float-formatting tests are
   skipped as known differences.
 - Corrected the README's compliance and performance figures.

@@ -141,10 +141,22 @@ suite "Regressions":
     val.setTo(2)
     check val.kFloat == 2.0
 
+  test "Option fields decode and encode (Nim 2.0)":
+    type Pkg = object
+      name: string
+      license: Option[string]
+      authors: Option[seq[string]]
+      missing: Option[int]
+    let pkg = parseKdl("name kdl; license MIT; authors a b").decodeKdl(Pkg)
+    check pkg == Pkg(name: "kdl", license: some("MIT"), authors: some(@["a", "b"]))
+    check encodeKdlDoc(pkg).decodeKdl(Pkg) == pkg
+
 suite "README":
   # Issue #1: the README's examples had drifted from the API
   let root = currentSourcePath().parentDir().parentDir()
-  let blocks = readFile(root / "README.md").split("```nim\n")[1 .. ^1]
+  let readme = readFile(root / "README.md").replace("\r\n", "\n")
+  let blocks = readme.split("```nim\n")[1 .. ^1]
+  check blocks.len > 0
   for i, chunk in blocks:
     test "Example " & $(i + 1) & " compiles":
       let file = getTempDir() / "nimkdl_readme_" & $(i + 1) & ".nim"

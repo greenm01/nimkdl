@@ -17,6 +17,7 @@
 - Accessor errors name the kinds involved: "expected a string, got an
   integer".
 - Parse errors report the first problem, not a cascade of knock-on errors.
+- `inline` prints KDL; it printed Nim object dumps for each node.
 - `setTo` converts between number kinds, as documented.
 - `nimble docs` runs again.
 - On Nim 2.0, `Option` fields now decode and encode; they always came back
@@ -25,6 +26,8 @@
 ### Changed
 - The parser no longer allocates for whitespace, copies subtrees as it
   returns, or parses arguments twice.
+- `pretty` and `$` write into one buffer, so deep nesting no longer slows
+  them down.
 - Removed the unused `kdl/format` and `kdl/internal_types` modules.
 - Dropped `-d:danger`, `-march=native`, and `-ffast-math` from the nimble
   file. `-ffast-math` printed `#nan` as `nan`.

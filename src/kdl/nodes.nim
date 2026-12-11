@@ -1,5 +1,5 @@
 ## This module implements initializers, comparision, getters, setters, operatores and macros to manipilate `KdlVal`, `KdlNode` and `KdlDoc`.
-import std/[strformat, strutils, options, tables, macros, math]
+import std/[strformat, options, tables, macros, math]
 import bigints
 
 import types, utils
@@ -707,52 +707,56 @@ proc inline*(node: KdlNode): string =
 proc inline*(doc: KdlDoc): string =
   ## Returns doc's single-line representation
   for e, node in doc:
-    result.add $node
+    result.add inline(node)
     if e < doc.high:
       result.add "; "
 
-proc `$`*(doc: KdlDoc): string
+proc identStr(s: string): string =
+  if needsQuoting(s): s.quoted else: s
+
+proc writeKdl(res: var string, doc: KdlDoc, depth: int)
+
+proc writeKdl(res: var string, node: KdlNode, depth: int) =
+  if node.tag.isSome:
+    res.add '('
+    res.add node.tag.get.identStr
+    res.add ')'
+
+  res.add node.name.identStr
+
+  for val in node.args:
+    res.add ' '
+    res.add $val
+
+  for key, val in node.props:
+    res.add ' '
+    res.add key.identStr
+    res.add '='
+    res.add $val
+
+  if node.children.len > 0:
+    res.add " {\n"
+    res.writeKdl(node.children, depth + 1)
+    res.add '\n'
+    for _ in 1 .. depth * 2:
+      res.add ' '
+    res.add '}'
+
+proc writeKdl(res: var string, doc: KdlDoc, depth: int) =
+  for e, node in doc:
+    if e > 0:
+      res.add '\n'
+    for _ in 1 .. depth * 2:
+      res.add ' '
+    res.writeKdl(node, depth)
 
 proc `$`*(node: KdlNode): string =
   ## The result is always valid KDL.
-
-  if node.tag.isSome:
-    let tagStr = if needsQuoting(node.tag.get): node.tag.get.quoted else: node.tag.get
-    result = &"({tagStr})"
-
-  result.add if needsQuoting(node.name): node.name.quoted else: node.name
-
-  if node.args.len > 0:
-    result.add " "
-    for e, val in node.args:
-      if e in 1 .. node.args.high:
-        result.add " "
-
-      result.add $val
-
-  if node.props.len > 0:
-    result.add " "
-    var count = 0
-    for key, val in node.props:
-      if count in 1 ..< node.props.len:
-        result.add " "
-
-      let keyStr = if needsQuoting(key): key.quoted else: key
-      result.add &"{keyStr}={val}"
-
-      inc count
-
-  if node.children.len > 0:
-    result.add " {\n"
-    result.add indent($node.children, 2)
-    result.add "\n}"
+  result.writeKdl(node, 0)
 
 proc `$`*(doc: KdlDoc): string =
   ## The result is always valid KDL.
-  for e, node in doc:
-    result.add $node
-    if e < doc.high:
-      result.add "\n"
+  result.writeKdl(doc, 0)
 
 proc `==`*(val1, val2: KdlVal): bool =
   ## Checks if val1 and val2 hold the same value. Integers compare across

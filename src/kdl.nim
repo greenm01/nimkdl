@@ -134,23 +134,13 @@ runnableExamples:
 ## - [kdl/jix](kdl/jix.html) for [JSON-in-KDL](https://github.com/kdl-org/kdl/blob/main/JSON-IN-KDL.md)
 ## - [kdl/prefs](kdl/prefs.html) for a simple preferences sytem.
 
-import std/[algorithm, enumerate, strformat, strutils, sequtils, options, tables, math]
+import std/[algorithm, strformat, strutils, options, tables, math]
 import bigints
 
 import kdl/[decoder, encoder, parser, nodes, types, utils, xik, jik]
 
 export decoder, encoder, parser, nodes, types
 export parseKdl, parseKdlFile # parser main entry points
-
-func indent(s: string, count: Natural, padding = " ", newLine = "\n"): string =
-  for e, line in enumerate(s.splitLines):
-    if e > 0:
-      result.add newLine
-
-    for j in 1 .. count:
-      result.add padding
-
-    result.add line
 
 proc prettyIdent*(ident: string): string =
   if needsQuoting(ident):
@@ -278,44 +268,55 @@ proc pretty*(val: KdlVal): string =
     of KEmpty:
       "empty"
 
-proc pretty*(doc: KdlDoc, newLine = true): string
+proc writePretty(res: var string, doc: KdlDoc, depth: int)
 
-proc pretty*(node: KdlNode): string =
+proc writePretty(res: var string, node: KdlNode, depth: int) =
   if node.tag.isSome:
-    result = &"({node.tag.get.prettyIdent})"
+    res.add '('
+    res.add node.tag.get.prettyIdent
+    res.add ')'
 
-  result.add node.name.prettyIdent()
+  res.add node.name.prettyIdent
 
-  if node.args.len > 0:
-    result.add " "
-    for e, val in node.args:
-      if e in 1 .. node.args.high:
-        result.add " "
-
-      result.add val.pretty()
+  for val in node.args:
+    res.add ' '
+    res.add val.pretty
 
   if node.props.len > 0:
-    result.add " "
-    for e, (key, val) in node.props.pairs.toSeq.sortedByIt(it[0]):
-      if e in 1 ..< node.props.len:
-        result.add " "
-
-      result.add &"{key.prettyIdent}={val.pretty}"
+    var keys = newSeqOfCap[string](node.props.len)
+    for key in node.props.keys:
+      keys.add key
+    keys.sort()
+    for key in keys:
+      res.add ' '
+      res.add key.prettyIdent
+      res.add '='
+      res.add node.props[key].pretty
 
   if node.children.len > 0:
-    result.add " {\p"
-    result.add indent(node.children.pretty(newLine = false), 4, newLine = "\p")
-    result.add "\p}"
+    res.add " {\p"
+    res.writePretty(node.children, depth + 1)
+    res.add "\p"
+    for _ in 1 .. depth * 4:
+      res.add ' '
+    res.add '}'
+
+proc writePretty(res: var string, doc: KdlDoc, depth: int) =
+  for e, node in doc:
+    if e > 0:
+      res.add "\p"
+    for _ in 1 .. depth * 4:
+      res.add ' '
+    res.writePretty(node, depth)
+
+proc pretty*(node: KdlNode): string =
+  result.writePretty(node, 0)
 
 proc pretty*(doc: KdlDoc, newLine = true): string =
   ## Pretty print a KDL document according to the [translation rules](https://github.com/kdl-org/kdl/tree/main/tests#translation-rules).
   ##
   ## If `newLine`, inserts a new line at the end.
-  for e, node in doc:
-    result.add node.pretty()
-    if e < doc.high:
-      result.add "\p"
-
+  result.writePretty(doc, 0)
   if newLine:
     result.add "\p"
 

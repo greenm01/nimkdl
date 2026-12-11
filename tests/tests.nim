@@ -174,6 +174,11 @@ suite "Regressions":
     except KdlError as e:
       check e.msg == "expected a string, got an integer"
 
+  test "inline prints one line of KDL":
+    let doc = parseKdl("(t)a 1 k=#true; b { c 2; d { e \"x y\" } }")
+    check inline(doc) == "(t)a 1 k=#true; b { c 2; d { e \"x y\" } }"
+    check parseKdl(inline(doc)) == doc
+
 suite "README":
   # Issue #1: the README's examples had drifted from the API
   let root = currentSourcePath().parentDir().parentDir()

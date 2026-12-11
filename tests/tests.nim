@@ -1,7 +1,7 @@
 import std/[xmlparser, unittest, xmltree, json, os, osproc, strutils]
 
 import kdl
-import kdl/[jik, xik]
+import kdl/[jik, xik, prefs]
 
 let testsDir = currentSourcePath().parentDir() / "test_cases"
 
@@ -178,6 +178,23 @@ suite "Regressions":
     let doc = parseKdl("(t)a 1 k=#true; b { c 2; d { e \"x y\" } }")
     check inline(doc) == "(t)a 1 k=#true; b { c 2; d { e \"x y\" } }"
     check parseKdl(inline(doc)) == doc
+
+  test "Prefs load, save, and reload":
+    type
+      Lang = enum lEs, lEn
+      Prefs = object
+        lang: Lang
+        name: Option[string]
+    let path = getTempDir() / "nimkdl_prefs_test.kdl"
+    removeFile(path)
+    var p = initKPrefs(path, Prefs(lang: lEn))
+    check p.content == Prefs(lang: lEn)
+    p[lang] = lEs
+    p[name] = some("Pat")
+    p.save()
+    check initKPrefs(path, Prefs(lang: lEn)).content == Prefs(lang: lEs, name: some("Pat"))
+    p.removeFile()
+    check not fileExists(path)
 
 suite "README":
   # Issue #1: the README's examples had drifted from the API

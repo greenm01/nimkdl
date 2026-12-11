@@ -18,6 +18,7 @@
   integer".
 - Parse errors report the first problem, not a cascade of knock-on errors.
 - `inline` prints KDL; it printed Nim object dumps for each node.
+- `kdl/prefs` compiles again. Its `stream` option is ignored.
 - `setTo` converts between number kinds, as documented.
 - `nimble docs` runs again.
 - On Nim 2.0, `Option` fields now decode and encode; they always came back

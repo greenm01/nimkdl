@@ -78,29 +78,23 @@ import parser, types
 
 proc initKPrefs*(path: string, default: KdlDoc, stream = false): KdlPrefs[KdlDoc] =
   ## Initialize a KdlPrefs object, loading the content from path if it exists or using the default content.
-  ## - Use `stream` to parse the file as a `FileStream`.
+  ## `stream` is ignored; files are always read whole.
 
   result = KdlPrefs[KdlDoc](path: path, default: default)
   result.content =
     if path.fileExists:
-      if stream:
-        parseKdlFileStream(path)
-      else:
-        parseKdlFile(path)
+      parseKdlFile(path)
     else:
       default
 
 proc initKPrefs*[T](path: string, default: T, stream = false): KdlPrefs[T] =
   ## Initialize a KdlPrefs object, loading the content from path if it exists or using the default content.
-  ## - Use `stream` to parse the file as a `FileStream`.
+  ## `stream` is ignored; files are always read whole.
 
   result = KdlPrefs[T](path: path, default: default)
 
   if path.fileExists:
-    if stream:
-      parseKdlFileStream(path).decodeKdl(result.content)
-    else:
-      parseKdlFile(path).decodeKdl(result.content)
+    parseKdlFile(path).decodeKdl(result.content)
   else:
     result.content = default
 

@@ -85,10 +85,10 @@ proc clearErrors*(p: Parser) =
   p.errors = @[]
 
 proc errorMessage*(p: Parser, source: string): string =
-  ## Gets a formatted error message for all collected errors
+  ## Formats the first error. Later ones are usually knock-on effects of it.
   if p.errors.len == 0:
     return "No errors"
-  return formatErrors(p.errors, source)
+  formatError(p.errors[0], source)
 
 # Error recovery strategies
 

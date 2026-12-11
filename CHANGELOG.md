@@ -16,6 +16,7 @@
   fit, instead of crashing with `RangeDefect`.
 - Accessor errors name the kinds involved: "expected a string, got an
   integer".
+- Parse errors report the first problem, not a cascade of knock-on errors.
 - `setTo` converts between number kinds, as documented.
 - `nimble docs` runs again.
 - On Nim 2.0, `Option` fields now decode and encode; they always came back

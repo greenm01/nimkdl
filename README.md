@@ -229,8 +229,6 @@ locally, run `nimble docs`.
 
 ## Credits
 
-Core parser rewritten for KDL 2.0 spec compliance with [Claude Code](https://claude.com/claude-code).
-
 Built upon the foundation of [kdl-nim](https://github.com/Patitotective/kdl-nim) by Patitotective, which provides the encoder, decoder, XiK/JiK, and type system infrastructure.
 
 ## License

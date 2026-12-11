@@ -14,7 +14,6 @@ Which itself was based on the original KDL Nim implementation.
 - Multiline string validation (line continuation edge cases)
 - Slashdash spacing validation
 - Unicode escape length validation
-- Enhanced with Claude Code collaboration
 
 ## License
 

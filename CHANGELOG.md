@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.2.0] - 2026-12-11
+
+### Added
+- Parsed nodes carry a `span` with their file, line, and column. `==` ignores
+  it, so nodes still compare by content.
+- `KdlParserError` has `file`, `line`, and `col` fields locating the first error.
+- `parseKdl` takes an optional `path`, used in spans and error messages.
+  `parseKdlFile` passes its path, so its errors read `at path:line:col`.
+
 ## [2.1.3] - 2026-12-11
 
 ### Fixed

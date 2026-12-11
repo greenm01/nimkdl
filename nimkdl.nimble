@@ -1,6 +1,6 @@
 # Package
 packageName = "nimkdl"
-version = "2.1.3"
+version = "2.2.0"
 author = "niltempus"
 description = "KDL 2.0 document parser for Nim"
 license = "MIT"

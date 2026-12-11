@@ -1,4 +1,4 @@
-import std/[xmlparser, unittest, xmltree, json, os]
+import std/[xmlparser, unittest, xmltree, json, os, osproc, strutils]
 
 import kdl
 import kdl/[jik, xik]
@@ -140,3 +140,18 @@ suite "Regressions":
     val = initKVal(1.5)
     val.setTo(2)
     check val.kFloat == 2.0
+
+suite "README":
+  # Issue #1: the README's examples had drifted from the API
+  let root = currentSourcePath().parentDir().parentDir()
+  let blocks = readFile(root / "README.md").split("```nim\n")[1 .. ^1]
+  for i, chunk in blocks:
+    test "Example " & $(i + 1) & " compiles":
+      let file = getTempDir() / "nimkdl_readme_" & $(i + 1) & ".nim"
+      writeFile(file, chunk.split("```")[0])
+      let (output, code) = execCmdEx(getCurrentCompilerExe().quoteShell &
+        " check --hints:off --path:" & quoteShell(root / "src") & " " & file.quoteShell)
+      if code != 0:
+        echo output
+      check code == 0
+      removeFile(file)

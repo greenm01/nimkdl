@@ -847,8 +847,11 @@ proc `==`*[T: Value](val: KdlVal, x: T): bool =
     {.error: "== is not implemented for " & $typeof(T).}
 
 func `==`*(node1, node2: KdlNode): bool =
+  ## Compares content only; a node's span doesn't matter.
   {.cast(noSideEffect).}:
-    system.`==`(node1, node2)
+    node1.tag == node2.tag and node1.name == node2.name and
+      node1.args == node2.args and node1.props == node2.props and
+      node1.children == node2.children
 
 proc `[]`*(node: KdlNode, key: string): KdlVal =
   ## Gets the value of the key property.

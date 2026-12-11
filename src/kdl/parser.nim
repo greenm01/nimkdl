@@ -4,7 +4,7 @@
 ## architecture. It uses a hand-rolled recursive descent approach that closely
 ## mirrors the Winnow combinator patterns from kdl-rs.
 
-import std/[strutils, unicode, options]
+import std/[algorithm, strutils, unicode, options]
 import bigints
 import ./types
 import ./nodes
@@ -1343,6 +1343,7 @@ proc nodeChildren(p: Parser): ParseResult[seq[KdlNode]] =
 proc baseNode(p: Parser): ParseResult[KdlNode] =
   ## Parses a node, without its leading whitespace or terminator.
   var node: KdlNode
+  node.span.offset = p.pos
 
   var tyRes = ty(p)
   if tyRes.ok:
@@ -1502,27 +1503,52 @@ proc document(p: Parser): ParseResult[seq[KdlNode]] =
 
 # Main entry point
 
-proc parseKdl*(source: string): KdlDoc =
-  ## Parses a KDL document from source string
-  ## Returns the parsed document or raises KdlParserError
+proc lineStarts(source: string): seq[int] =
+  result = @[0]
+  for i, c in source:
+    if c == '\n':
+      result.add(i + 1)
+
+proc fillSpans(nodes: var seq[KdlNode], starts: seq[int], path: string) =
+  for node in nodes.mitems:
+    let line = starts.upperBound(node.span.offset)
+    node.span.file = path
+    node.span.line = line
+    node.span.col = node.span.offset - starts[line - 1] + 1
+    fillSpans(node.children, starts, path)
+
+proc parserError(p: Parser, source, path: string): ref KdlParserError =
+  result = newException(KdlParserError, p.errorMessage(source, path))
+  result.file = path
+  if p.errors.len > 0:
+    let (line, col, _) = lineCol(source, p.errors[0].span.start)
+    result.line = line
+    result.col = col
+
+proc parseKdl*(source: string, path = ""): KdlDoc =
+  ## Parses a KDL document from source string.
+  ## Every node's `span` gives its line and column; `path` names the source
+  ## in spans and error messages.
+  ## Raises KdlParserError, whose `line` and `col` locate the first error.
   var p = initParser(source)
 
   var docRes = document(p)
 
   if p.hasErrors():
-    let errMsg = p.errorMessage(source)
-    raise newException(KdlParserError, errMsg)
+    raise p.parserError(source, path)
 
   if not docRes.ok:
-    raise newException(KdlParserError, "Failed to parse KDL document")
+    var e = newException(KdlParserError, "Failed to parse KDL document")
+    e.file = path
+    raise e
 
   # Check that we've consumed all input
   if not p.atEnd():
     p.addError("Unexpected content after end of document")
-    let errMsg = p.errorMessage(source)
-    raise newException(KdlParserError, errMsg)
+    raise p.parserError(source, path)
 
-  return move docRes.value
+  result = move docRes.value
+  result.fillSpans(source.lineStarts(), path)
 
 proc parseKdlFile*(path: string): KdlDoc =
   ## Load and parse a KDL file from the filesystem.
@@ -1533,4 +1559,4 @@ proc parseKdlFile*(path: string): KdlDoc =
     discard
 
   let content = readFile(path)
-  parseKdl(content)
+  parseKdl(content, path)

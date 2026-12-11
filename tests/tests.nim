@@ -196,6 +196,25 @@ suite "Regressions":
     p.removeFile()
     check not fileExists(path)
 
+  test "Nodes carry their source spans":
+    let doc = parseKdl("a 1\n\n  (t)b {\n    c; d\n  }\n", "x.kdl")
+    check doc[0].span.line == 1 and doc[0].span.col == 1
+    check doc[1].span.line == 3 and doc[1].span.col == 3
+    check doc[1].children[0].span.line == 4 and doc[1].children[0].span.col == 5
+    check doc[1].children[1].span.line == 4 and doc[1].children[1].span.col == 8
+    check doc[1].children[1].span.file == "x.kdl"
+    check doc == parseKdl("a 1\n(t)b { c; d; }")
+
+  test "Parse errors locate the first error":
+    try:
+      discard parseKdl("a {\n  b #maybe\n}\n", "bad.kdl")
+      check false
+    except KdlParserError as e:
+      check e.file == "bad.kdl"
+      check e.line == 2
+      check e.col > 0
+      check "at bad.kdl:2:" in e.msg
+
 suite "README":
   # Issue #1: the README's examples had drifted from the API
   let root = currentSourcePath().parentDir().parentDir()

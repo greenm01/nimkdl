@@ -10,22 +10,23 @@ import ./combinator
 # Re-export ParseError from combinator for convenience
 export ParseError
 
-proc formatError*(error: ParseError, source: string): string =
-  ## Formats a single error for display with context
+proc lineCol*(source: string, offset: int): tuple[line, col, lineStart: int] =
+  ## 1-based line and byte column of `offset` in `source`.
+  result = (1, 1, 0)
+  for i in 0 ..< offset:
+    if i < source.len and source[i] == '\n':
+      result.line += 1
+      result.col = 1
+      result.lineStart = i + 1
+    else:
+      result.col += 1
+
+proc formatError*(error: ParseError, source: string, path = ""): string =
+  ## Formats a single error for display with context. With `path`, the
+  ## location reads `path:line:col`.
   result = ""
 
-  # Calculate line and column from span
-  var line = 1
-  var col = 1
-  var lineStart = 0
-
-  for i in 0 ..< error.span.start:
-    if i < source.len and source[i] == '\n':
-      line += 1
-      col = 1
-      lineStart = i + 1
-    else:
-      col += 1
+  let (line, col, lineStart) = lineCol(source, error.span.start)
 
   # Find the end of the current line
   var lineEnd = lineStart
@@ -44,7 +45,10 @@ proc formatError*(error: ParseError, source: string): string =
   else:
     result.add("Parse Error\n")
 
-  result.add("  at line " & $line & ", column " & $col & ":\n\n")
+  if path.len > 0:
+    result.add("  at " & path & ":" & $line & ":" & $col & ":\n\n")
+  else:
+    result.add("  at line " & $line & ", column " & $col & ":\n\n")
 
   # Show the problematic line
   let lineNumStr = $line
@@ -84,11 +88,11 @@ proc clearErrors*(p: Parser) =
   ## Clears all collected errors
   p.errors = @[]
 
-proc errorMessage*(p: Parser, source: string): string =
+proc errorMessage*(p: Parser, source: string, path = ""): string =
   ## Formats the first error. Later ones are usually knock-on effects of it.
   if p.errors.len == 0:
     return "No errors"
-  formatError(p.errors[0], source)
+  formatError(p.errors[0], source, path)
 
 # Error recovery strategies
 

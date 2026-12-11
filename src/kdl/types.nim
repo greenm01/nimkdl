@@ -5,6 +5,17 @@ type
   KdlError* = object of CatchableError
   KdlLexerError* = object of KdlError
   KdlParserError* = object of KdlError
+    file*: string  ## Source path, when parsed from a file.
+    line*: int     ## 1-based line of the first error; 0 if unknown.
+    col*: int      ## 1-based byte column of the first error; 0 if unknown.
+
+  KdlSpan* = object
+    ## Where a node starts in its source. Zero values mean the node was built
+    ## in code, not parsed. Columns count bytes, as parse errors do.
+    file*: string
+    offset*: int
+    line*: int
+    col*: int
 
   KValKind* = enum
     KEmpty,
@@ -72,6 +83,7 @@ type
     args*: seq[KdlVal]
     props*: Table[string, KdlVal]
     children*: seq[KdlNode]
+    span*: KdlSpan  ## Ignored by `==`.
 
   KdlDoc* = seq[KdlNode]
 

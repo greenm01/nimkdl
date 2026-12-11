@@ -585,7 +585,7 @@
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KdlError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    
+    Compares content only; a node's span doesn't matter.
     <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L849" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
 <a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L849" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
@@ -625,8 +625,8 @@
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L853" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L853" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L856" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L856" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -636,8 +636,8 @@
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L857" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L857" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L860" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L860" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -650,8 +650,8 @@
   <dd>
     
     Sets the key property to val in node.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L861" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L861" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L864" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L864" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -663,8 +663,8 @@
   <dd>
     
     Adds child to node's children.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L888" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L888" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L891" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L891" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -673,8 +673,8 @@
   <dd>
     
     Adds val to node's arguments.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L883" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L883" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L886" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L886" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -693,8 +693,8 @@
 <span class="Keyword">let</span> <span class="Identifier">cfg</span> <span class="Operator">=</span> <span class="Identifier">doc</span><span class="Operator">.</span><span class="Identifier">findNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;config&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">get</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childBool</span><span class="Punctuation">(</span><span class="StringLit">&quot;enabled&quot;</span><span class="Punctuation">,</span> <span class="Identifier">false</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="Identifier">true</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childBool</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">,</span> <span class="Identifier">false</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="Identifier">false</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1035" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1035" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1038" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1038" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -714,8 +714,8 @@
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childFloat</span><span class="Punctuation">(</span><span class="StringLit">&quot;ratio&quot;</span><span class="Punctuation">,</span> <span class="FloatNumber">0.0</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="FloatNumber">0.75</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childFloat</span><span class="Punctuation">(</span><span class="StringLit">&quot;count&quot;</span><span class="Punctuation">,</span> <span class="FloatNumber">0.0</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="FloatNumber">10.0</span>  <span class="Comment"># int converted to float</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childFloat</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">,</span> <span class="FloatNumber">1.5</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="FloatNumber">1.5</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1013" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1013" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1016" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1016" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -734,8 +734,8 @@
 <span class="Keyword">let</span> <span class="Identifier">cfg</span> <span class="Operator">=</span> <span class="Identifier">doc</span><span class="Operator">.</span><span class="Identifier">findNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;config&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">get</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childInt</span><span class="Punctuation">(</span><span class="StringLit">&quot;port&quot;</span><span class="Punctuation">,</span> <span class="DecNumber">3000</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="DecNumber">8080</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childInt</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">,</span> <span class="DecNumber">3000</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="DecNumber">3000</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L995" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L995" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L998" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L998" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -754,8 +754,8 @@
 <span class="Keyword">let</span> <span class="Identifier">cfg</span> <span class="Operator">=</span> <span class="Identifier">doc</span><span class="Operator">.</span><span class="Identifier">findNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;config&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">get</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childString</span><span class="Punctuation">(</span><span class="StringLit">&quot;name&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;Unknown&quot;</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="StringLit">&quot;MyApp&quot;</span>
 <span class="Identifier">assert</span> <span class="Identifier">cfg</span><span class="Operator">.</span><span class="Identifier">childString</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">,</span> <span class="StringLit">&quot;Default&quot;</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="StringLit">&quot;Default&quot;</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L977" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L977" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L980" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L980" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -775,8 +775,8 @@
 <span class="Identifier">assert</span> <span class="Identifier">server</span><span class="Operator">.</span><span class="Identifier">childVal</span><span class="Punctuation">(</span><span class="StringLit">&quot;host&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">get</span><span class="Operator">.</span><span class="Identifier">kString</span> <span class="Operator">==</span> <span class="StringLit">&quot;localhost&quot;</span>
 <span class="Identifier">assert</span> <span class="Identifier">server</span><span class="Operator">.</span><span class="Identifier">childVal</span><span class="Punctuation">(</span><span class="StringLit">&quot;port&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">get</span><span class="Operator">.</span><span class="Identifier">kInt</span> <span class="Operator">==</span> <span class="DecNumber">8080</span>
 <span class="Identifier">assert</span> <span class="Identifier">server</span><span class="Operator">.</span><span class="Identifier">childVal</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">isNone</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L959" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L959" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L962" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L962" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -789,8 +789,8 @@
   <dd>
     
     Checks if doc has a node called name
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L877" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L877" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L880" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L880" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -800,8 +800,8 @@
   <dd>
     
     Checks if node has the child children.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L873" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L873" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L876" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L876" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -811,8 +811,8 @@
   <dd>
     
     Checks if node has the key property.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L865" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L865" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L868" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L868" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -822,8 +822,8 @@
   <dd>
     
     Checks if node has the val argument.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L869" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L869" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L872" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L872" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -875,8 +875,8 @@
   <dd>
     
     Returns all the nodes called name.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L910" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L910" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L913" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L913" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -895,8 +895,8 @@
 <span class="Keyword">let</span> <span class="Identifier">server</span> <span class="Operator">=</span> <span class="Identifier">doc</span><span class="Operator">.</span><span class="Identifier">findNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;server&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">get</span>
 <span class="Identifier">assert</span> <span class="Identifier">server</span><span class="Operator">.</span><span class="Identifier">findChild</span><span class="Punctuation">(</span><span class="StringLit">&quot;host&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">isSome</span>
 <span class="Identifier">assert</span> <span class="Identifier">server</span><span class="Operator">.</span><span class="Identifier">findChild</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">isNone</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L931" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L931" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L934" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L934" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -909,8 +909,8 @@
   <dd>
     
     Returns the index of the first node called name. Returns -1 when it doesn't exist
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L893" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L893" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L896" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L896" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -923,8 +923,8 @@
   <dd>
     
     Returns the index of the last node called name. Returns -1 when it doesn't exist
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L902" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L902" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L905" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L905" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -942,8 +942,8 @@
 <span class="Keyword">let</span> <span class="Identifier">doc</span> <span class="Operator">=</span> <span class="Identifier">parseKdl</span><span class="Punctuation">(</span><span class="StringLit">&quot;server { host </span><span class="EscapeSequence">\&quot;</span><span class="StringLit">localhost</span><span class="EscapeSequence">\&quot;</span><span class="StringLit"> }&quot;</span><span class="Punctuation">)</span>
 <span class="Identifier">assert</span> <span class="Identifier">doc</span><span class="Operator">.</span><span class="Identifier">findNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;server&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">isSome</span>
 <span class="Identifier">assert</span> <span class="Identifier">doc</span><span class="Operator">.</span><span class="Identifier">findNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">isNone</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L918" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L918" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L921" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L921" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -984,8 +984,8 @@
 <span class="Keyword">let</span> <span class="Identifier">server</span> <span class="Operator">=</span> <span class="Identifier">doc</span><span class="Operator">.</span><span class="Identifier">findNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;server&quot;</span><span class="Punctuation">)</span><span class="Operator">.</span><span class="Identifier">get</span>
 <span class="Identifier">assert</span> <span class="Identifier">server</span><span class="Operator">.</span><span class="Identifier">hasChild</span><span class="Punctuation">(</span><span class="StringLit">&quot;host&quot;</span><span class="Punctuation">)</span>
 <span class="Identifier">assert</span> <span class="Keyword">not</span> <span class="Identifier">server</span><span class="Operator">.</span><span class="Identifier">hasChild</span><span class="Punctuation">(</span><span class="StringLit">&quot;missing&quot;</span><span class="Punctuation">)</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L945" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L945" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L948" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L948" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -2245,8 +2245,8 @@
   <span class="Punctuation">[</span><span class="FloatNumber">1.</span><span class="Identifier">initKVal</span><span class="Punctuation">,</span> <span class="FloatNumber">2.</span><span class="Identifier">initKVal</span><span class="Punctuation">,</span> <span class="StringLit">&quot;a&quot;</span><span class="Operator">.</span><span class="Identifier">initKVal</span><span class="Punctuation">(</span><span class="StringLit">&quot;tag&quot;</span><span class="Operator">.</span><span class="Identifier">some</span><span class="Punctuation">)</span><span class="Punctuation">]</span>
 <span class="Identifier">assert</span> <span class="Identifier">initKNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;name&quot;</span><span class="Punctuation">,</span> <span class="Identifier">args</span> <span class="Operator">=</span> <span class="Identifier">toKdlArgs</span><span class="Punctuation">(</span><span class="Keyword">nil</span><span class="Punctuation">,</span> <span class="Identifier">true</span><span class="Punctuation">,</span> <span class="StringLit">&quot;b&quot;</span><span class="Punctuation">)</span><span class="Punctuation">)</span> <span class="Operator">==</span>
   <span class="Identifier">initKNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;name&quot;</span><span class="Punctuation">,</span> <span class="Identifier">args</span> <span class="Operator">=</span> <span class="Punctuation">[</span><span class="Identifier">initKNull</span><span class="Punctuation">(</span><span class="Punctuation">)</span><span class="Punctuation">,</span> <span class="Identifier">true</span><span class="Operator">.</span><span class="Identifier">initKVal</span><span class="Punctuation">,</span> <span class="StringLit">&quot;b&quot;</span><span class="Operator">.</span><span class="Identifier">initKVal</span><span class="Punctuation">]</span><span class="Punctuation">)</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1171" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1171" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1174" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1174" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -2272,8 +2272,8 @@
     <span class="Identifier">person</span><span class="Punctuation">[</span><span class="Identifier">author</span><span class="Punctuation">]</span><span class="Punctuation">(</span><span class="Identifier">name</span> <span class="Operator">=</span> <span class="StringLit">&quot;Alex&quot;</span><span class="Punctuation">)</span>
   <span class="StringLit">&quot;i am also a node&quot;</span>
   <span class="Identifier">color</span><span class="Punctuation">[</span><span class="Identifier">RGB</span><span class="Punctuation">]</span><span class="Punctuation">(</span><span class="Identifier">r</span> <span class="Operator">=</span> <span class="DecNumber">200</span><span class="Punctuation">,</span> <span class="Identifier">b</span> <span class="Operator">=</span> <span class="DecNumber">100</span><span class="Punctuation">,</span> <span class="Identifier">g</span> <span class="Operator">=</span> <span class="DecNumber">100</span><span class="Punctuation">)</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1144" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1144" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1147" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1147" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -2303,8 +2303,8 @@
 <span class="Comment">#   strings (uuid)&quot;123e4567-e89b-12d3-a456-426614174000&quot; (date)&quot;2021-02-03&quot; filter=(regex)r&quot;$\d+&quot;</span>
 <span class="Comment">#   (author)person name=&quot;Alex&quot;</span>
 <span class="Comment"># }</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1122" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1122" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1125" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1125" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -2321,8 +2321,8 @@
   <span class="Punctuation">{</span><span class="StringLit">&quot;a&quot;</span><span class="Punctuation">:</span> <span class="FloatNumber">1.</span><span class="Identifier">initKVal</span><span class="Punctuation">(</span><span class="StringLit">&quot;i8&quot;</span><span class="Operator">.</span><span class="Identifier">some</span><span class="Punctuation">)</span><span class="Punctuation">,</span> <span class="StringLit">&quot;b&quot;</span><span class="Punctuation">:</span> <span class="FloatNumber">2.</span><span class="Identifier">initKVal</span><span class="Punctuation">}</span><span class="Operator">.</span><span class="Identifier">toTable</span>
 <span class="Identifier">assert</span> <span class="Identifier">initKNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;name&quot;</span><span class="Punctuation">,</span> <span class="Identifier">props</span> <span class="Operator">=</span> <span class="Identifier">toKdlProps</span><span class="Punctuation">(</span><span class="Punctuation">{</span><span class="StringLit">&quot;c&quot;</span><span class="Punctuation">:</span> <span class="Keyword">nil</span><span class="Punctuation">,</span> <span class="StringLit">&quot;d&quot;</span><span class="Punctuation">:</span> <span class="Identifier">true</span><span class="Punctuation">}</span><span class="Punctuation">)</span><span class="Punctuation">)</span> <span class="Operator">==</span>
   <span class="Identifier">initKNode</span><span class="Punctuation">(</span><span class="StringLit">&quot;name&quot;</span><span class="Punctuation">,</span> <span class="Identifier">props</span> <span class="Operator">=</span> <span class="Punctuation">{</span><span class="StringLit">&quot;c&quot;</span><span class="Punctuation">:</span> <span class="Identifier">initKNull</span><span class="Punctuation">(</span><span class="Punctuation">)</span><span class="Punctuation">,</span> <span class="StringLit">&quot;d&quot;</span><span class="Punctuation">:</span> <span class="Identifier">true</span><span class="Operator">.</span><span class="Identifier">initKVal</span><span class="Punctuation">}</span><span class="Operator">.</span><span class="Identifier">toTable</span><span class="Punctuation">)</span></pre>
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1184" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1184" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1187" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1187" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -2336,8 +2336,8 @@
     Generate a KdlVal from Nim's AST that is somehat similar to KDL's syntax.<ul class="simple"><li>For type annotations use a bracket expresion: <tt class="docutils literal"><span class="pre"><span class="Identifier">node</span><span class="Punctuation">[</span><span class="Identifier">tag</span><span class="Punctuation">]</span></span></tt> instead of <tt class="docutils literal"><span class="pre"><span class="Punctuation">(</span><span class="Identifier">tag</span><span class="Punctuation">)</span><span class="Identifier">node</span></span></tt>.</li>
 </ul>
 
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1116" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1116" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/nodes.nim#L1119" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/nodes.nim#L1119" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -2353,7 +2353,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 12:01:54 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 22:47:42 UTC</small>
       </div>
     </div>
   </div>

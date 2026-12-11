@@ -2,30 +2,31 @@ nimTitle	types	kdl/types.html	module src/kdl/types		0
 nim	KdlError	kdl/types.html#KdlError	object KdlError		5
 nim	KdlLexerError	kdl/types.html#KdlLexerError	object KdlLexerError		6
 nim	KdlParserError	kdl/types.html#KdlParserError	object KdlParserError		7
-nim	KEmpty	kdl/types.html#KEmpty	KValKind.KEmpty		9
-nim	KString	kdl/types.html#KString	KValKind.KString		9
-nim	KFloat	kdl/types.html#KFloat	KValKind.KFloat		9
-nim	KBool	kdl/types.html#KBool	KValKind.KBool		9
-nim	KNull	kdl/types.html#KNull	KValKind.KNull		9
-nim	KInt	kdl/types.html#KInt	KValKind.KInt		9
-nim	KInt8	kdl/types.html#KInt8	KValKind.KInt8		9
-nim	KInt16	kdl/types.html#KInt16	KValKind.KInt16		9
-nim	KInt32	kdl/types.html#KInt32	KValKind.KInt32		9
-nim	KInt64	kdl/types.html#KInt64	KValKind.KInt64		9
-nim	KUInt8	kdl/types.html#KUInt8	KValKind.KUInt8		9
-nim	KUInt16	kdl/types.html#KUInt16	KValKind.KUInt16		9
-nim	KUInt32	kdl/types.html#KUInt32	KValKind.KUInt32		9
-nim	KUInt64	kdl/types.html#KUInt64	KValKind.KUInt64		9
-nim	KBigInt	kdl/types.html#KBigInt	KValKind.KBigInt		9
-nim	KFloat32	kdl/types.html#KFloat32	KValKind.KFloat32		9
-nim	KFloat64	kdl/types.html#KFloat64	KValKind.KFloat64		9
-nim	KDate	kdl/types.html#KDate	KValKind.KDate		9
-nim	KTime	kdl/types.html#KTime	KValKind.KTime		9
-nim	KDateTime	kdl/types.html#KDateTime	KValKind.KDateTime		9
-nim	KDuration	kdl/types.html#KDuration	KValKind.KDuration		9
-nim	KValKind	kdl/types.html#KValKind	enum KValKind		9
-nim	KdlVal	kdl/types.html#KdlVal	object KdlVal		22
-nim	KdlProp	kdl/types.html#KdlProp	tuple KdlProp		67
-nim	KdlNode	kdl/types.html#KdlNode	object KdlNode		69
-nim	KdlDoc	kdl/types.html#KdlDoc	type KdlDoc		76
-nim	KdlPrefs	kdl/types.html#KdlPrefs	object KdlPrefs		78
+nim	KdlSpan	kdl/types.html#KdlSpan	object KdlSpan		12
+nim	KEmpty	kdl/types.html#KEmpty	KValKind.KEmpty		20
+nim	KString	kdl/types.html#KString	KValKind.KString		20
+nim	KFloat	kdl/types.html#KFloat	KValKind.KFloat		20
+nim	KBool	kdl/types.html#KBool	KValKind.KBool		20
+nim	KNull	kdl/types.html#KNull	KValKind.KNull		20
+nim	KInt	kdl/types.html#KInt	KValKind.KInt		20
+nim	KInt8	kdl/types.html#KInt8	KValKind.KInt8		20
+nim	KInt16	kdl/types.html#KInt16	KValKind.KInt16		20
+nim	KInt32	kdl/types.html#KInt32	KValKind.KInt32		20
+nim	KInt64	kdl/types.html#KInt64	KValKind.KInt64		20
+nim	KUInt8	kdl/types.html#KUInt8	KValKind.KUInt8		20
+nim	KUInt16	kdl/types.html#KUInt16	KValKind.KUInt16		20
+nim	KUInt32	kdl/types.html#KUInt32	KValKind.KUInt32		20
+nim	KUInt64	kdl/types.html#KUInt64	KValKind.KUInt64		20
+nim	KBigInt	kdl/types.html#KBigInt	KValKind.KBigInt		20
+nim	KFloat32	kdl/types.html#KFloat32	KValKind.KFloat32		20
+nim	KFloat64	kdl/types.html#KFloat64	KValKind.KFloat64		20
+nim	KDate	kdl/types.html#KDate	KValKind.KDate		20
+nim	KTime	kdl/types.html#KTime	KValKind.KTime		20
+nim	KDateTime	kdl/types.html#KDateTime	KValKind.KDateTime		20
+nim	KDuration	kdl/types.html#KDuration	KValKind.KDuration		20
+nim	KValKind	kdl/types.html#KValKind	enum KValKind		20
+nim	KdlVal	kdl/types.html#KdlVal	object KdlVal		33
+nim	KdlProp	kdl/types.html#KdlProp	tuple KdlProp		78
+nim	KdlNode	kdl/types.html#KdlNode	object KdlNode		80
+nim	KdlDoc	kdl/types.html#KdlDoc	type KdlDoc		88
+nim	KdlPrefs	kdl/types.html#KdlPrefs	object KdlPrefs		90

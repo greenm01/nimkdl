@@ -72,13 +72,22 @@
   name*: string
   args*: seq[KdlVal]
   props*: Table[string, KdlVal]
-  children*: seq[KdlNode]">KdlNode</a></li>
-<li><a class="reference" href="#KdlParserError" title="KdlParserError = object of KdlError">KdlParserError</a></li>
+  children*: seq[KdlNode]
+  span*: KdlSpan             ## Ignored by `==`.">KdlNode</a></li>
+<li><a class="reference" href="#KdlParserError" title="KdlParserError = object of KdlError
+  file*: string              ## Source path, when parsed from a file.
+  line*: int                 ## 1-based line of the first error; 0 if unknown.
+  col*: int                  ## 1-based byte column of the first error; 0 if unknown.">KdlParserError</a></li>
 <li><a class="reference" href="#KdlPrefs" title="KdlPrefs[T] = object
   path*: string
   default*: T
   content*: T">KdlPrefs</a></li>
 <li><a class="reference" href="#KdlProp" title="KdlProp = tuple[key: string, val: KdlVal]">KdlProp</a></li>
+<li><a class="reference" href="#KdlSpan" title="KdlSpan = object
+  file*: string
+  offset*: int
+  line*: int
+  col*: int">KdlSpan</a></li>
 <li><a class="reference" href="#KdlVal" title="KdlVal = object
   tag*: Option[string]
   case kind*: KValKind
@@ -149,8 +158,8 @@
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L76" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L76" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L88" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L88" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -180,17 +189,21 @@
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">args</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#KdlVal"><span class="Identifier">KdlVal</span></a><span class="Other">]</span>
   <span class="Identifier">props</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Table</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">,</span> <a href="#KdlVal"><span class="Identifier">KdlVal</span></a><span class="Other">]</span>
-  <span class="Identifier">children</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#KdlNode"><span class="Identifier">KdlNode</span></a><span class="Other">]</span></pre></dt>
+  <span class="Identifier">children</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#KdlNode"><span class="Identifier">KdlNode</span></a><span class="Other">]</span>
+  <span class="Identifier">span</span><span class="Operator">*</span><span class="Other">:</span> <a href="#KdlSpan"><span class="Identifier">KdlSpan</span></a>             <span class="Comment">## Ignored by `==`.</span></pre></dt>
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L69" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L69" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L80" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L80" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 <div id="KdlParserError">
-  <dt><pre><a href="#KdlParserError"><span class="Identifier">KdlParserError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#KdlError"><span class="Identifier">KdlError</span></a></pre></dt>
+  <dt><pre><a href="#KdlParserError"><span class="Identifier">KdlParserError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#KdlError"><span class="Identifier">KdlError</span></a>
+  <span class="Identifier">file</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Source path, when parsed from a file.</span>
+  <span class="Identifier">line</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>                 <span class="Comment">## 1-based line of the first error; 0 if unknown.</span>
+  <span class="Identifier">col</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>                  <span class="Comment">## 1-based byte column of the first error; 0 if unknown.</span></pre></dt>
   <dd>
     
     
@@ -207,8 +220,8 @@
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L78" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L78" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L90" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L90" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -217,8 +230,22 @@
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L67" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L67" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L78" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L78" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+
+  </dd>
+</div>
+<div id="KdlSpan">
+  <dt><pre><a href="#KdlSpan"><span class="Identifier">KdlSpan</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">file</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
+  <span class="Identifier">offset</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
+  <span class="Identifier">line</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
+  <span class="Identifier">col</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span></pre></dt>
+  <dd>
+    
+    Where a node starts in its source. Zero values mean the node was built in code, not parsed. Columns count bytes, as parse errors do.
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L12" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L12" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -269,8 +296,8 @@
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L22" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L22" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L33" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L33" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -282,8 +309,8 @@
   <dd>
     
     
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L9" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L9" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/types.nim#L20" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/types.nim#L20" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -297,7 +324,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 12:01:51 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 22:47:40 UTC</small>
       </div>
     </div>
   </div>

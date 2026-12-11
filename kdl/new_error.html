@@ -76,7 +76,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">errorMessage
-  <li><a class="reference" href="#errorMessage%2CParser%2Cstring" title="errorMessage(p: Parser; source: string): string">errorMessage(p: Parser; source: string): string</a></li>
+  <li><a class="reference" href="#errorMessage%2CParser%2Cstring%2Cstring" title="errorMessage(p: Parser; source: string; path = &quot;&quot;): string">errorMessage(p: Parser; source: string; path = &quot;&quot;): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">expectedError
@@ -84,7 +84,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">formatError
-  <li><a class="reference" href="#formatError%2CParseError%2Cstring" title="formatError(error: ParseError; source: string): string">formatError(error: ParseError; source: string): string</a></li>
+  <li><a class="reference" href="#formatError%2CParseError%2Cstring%2Cstring" title="formatError(error: ParseError; source: string; path = &quot;&quot;): string">formatError(error: ParseError; source: string; path = &quot;&quot;): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">formatErrors
@@ -97,6 +97,10 @@
 </ul>
 <ul class="simple nested-toc-section">invalidCharError
   <li><a class="reference" href="#invalidCharError%2CParser%2Cstring" title="invalidCharError(p: Parser; context: string)">invalidCharError(p: Parser; context: string)</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">lineCol
+  <li><a class="reference" href="#lineCol%2Cstring%2Cint" title="lineCol(source: string; offset: int): tuple[line, col, lineStart: int]">lineCol(source: string; offset: int): tuple[line, col, lineStart: int]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">resumeAfterCut
@@ -152,8 +156,8 @@
   <dd>
     
     Clears all collected errors
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L83" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L83" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L87" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L87" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -166,22 +170,22 @@
   <dd>
     
     Creates an error for a disallowed Unicode code point
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L159" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L159" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L163" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L163" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 
 </div>
 <div id="errorMessage-procs-all">
-  <div id="errorMessage,Parser,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#errorMessage%2CParser%2Cstring"><span class="Identifier">errorMessage</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="combinator.html#Parser"><span class="Identifier">Parser</span></a><span class="Other">;</span> <span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="errorMessage,Parser,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#errorMessage%2CParser%2Cstring%2Cstring"><span class="Identifier">errorMessage</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="combinator.html#Parser"><span class="Identifier">Parser</span></a><span class="Other">;</span> <span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">path</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Formats the first error. Later ones are usually knock-on effects of it.
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L87" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L87" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L91" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L91" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -194,22 +198,22 @@
   <dd>
     
     Creates an error for an expected token
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L129" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L129" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L133" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L133" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
 
 </div>
 <div id="formatError-procs-all">
-  <div id="formatError,ParseError,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#formatError%2CParseError%2Cstring"><span class="Identifier">formatError</span></a><span class="Other">(</span><span class="Identifier">error</span><span class="Other">:</span> <a href="combinator.html#ParseError"><span class="Identifier">ParseError</span></a><span class="Other">;</span> <span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="formatError,ParseError,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#formatError%2CParseError%2Cstring%2Cstring"><span class="Identifier">formatError</span></a><span class="Other">(</span><span class="Identifier">error</span><span class="Other">:</span> <a href="combinator.html#ParseError"><span class="Identifier">ParseError</span></a><span class="Other">;</span> <span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">path</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Formats a single error for display with context
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L13" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L13" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    Formats a single error for display with context. With <tt class="docutils literal"><span class="pre"><span class="Identifier">path</span></span></tt>, the location reads <tt class="docutils literal"><span class="pre"><span class="Identifier">path</span><span class="Punctuation">:</span><span class="Identifier">line</span><span class="Punctuation">:</span><span class="Identifier">col</span></span></tt>.
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L24" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L24" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -222,8 +226,8 @@
   <dd>
     
     Formats multiple errors for display
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L69" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L69" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L73" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L73" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -235,8 +239,8 @@
   <dd>
     
     Returns true if parser has collected any errors
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L79" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L79" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L83" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L83" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -249,8 +253,22 @@
   <dd>
     
     Creates an error for an invalid character
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L150" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L150" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L154" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L154" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+
+  </dd>
+</div>
+
+</div>
+<div id="lineCol-procs-all">
+  <div id="lineCol,string,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#lineCol%2Cstring%2Cint"><span class="Identifier">lineCol</span></a><span class="Other">(</span><span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">offset</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">line</span><span class="Other">,</span> <span class="Identifier">col</span><span class="Other">,</span> <span class="Identifier">lineStart</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    1-based line and byte column of <tt class="docutils literal"><span class="pre"><span class="Identifier">offset</span></span></tt> in <tt class="docutils literal"><span class="pre"><span class="Identifier">source</span></span></tt>.
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L13" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L13" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -263,8 +281,8 @@
   <dd>
     
     Executes parser with error recovery support If parser fails critically, attempts to recover to next valid token
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L112" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L112" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L116" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L116" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -277,8 +295,8 @@
   <dd>
     
     Attempts to recover by skipping to the next occurrence of target character
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L95" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L95" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L99" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L99" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -290,8 +308,8 @@
   <dd>
     
     Attempts to recover by skipping to the next line
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L103" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L103" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L107" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L107" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -304,8 +322,8 @@
   <dd>
     
     Creates an error for unexpected end of file
-    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L137" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
-<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L137" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
+    <a href="https://github.com/greenm01/nimkdl/tree/main/src/kdl/new_error.nim#L141" class="link-seesrc" target="_blank">Source</a>&nbsp;&nbsp;
+<a href="https://github.com/greenm01/nimkdl/edit/devel/src/kdl/new_error.nim#L141" class="link-seesrc" target="_blank" >Edit</a>&nbsp;&nbsp;
 
   </dd>
 </div>
@@ -327,7 +345,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 12:01:58 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 22:47:46 UTC</small>
       </div>
     </div>
   </div>

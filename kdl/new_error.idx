@@ -1,13 +1,14 @@
 nimTitle	new_error	kdl/new_error.html	module src/kdl/new_error		0
-nim	formatError	kdl/new_error.html#formatError,ParseError,string	proc formatError(error: ParseError; source: string): string		13
-nim	formatErrors	kdl/new_error.html#formatErrors,seq[ParseError],string	proc formatErrors(errors: seq[ParseError]; source: string): string		69
-nim	hasErrors	kdl/new_error.html#hasErrors,Parser	proc hasErrors(p: Parser): bool		79
-nim	clearErrors	kdl/new_error.html#clearErrors,Parser	proc clearErrors(p: Parser)		83
-nim	errorMessage	kdl/new_error.html#errorMessage,Parser,string	proc errorMessage(p: Parser; source: string): string		87
-nim	tryRecover	kdl/new_error.html#tryRecover,Parser,set[char]	proc tryRecover(p: Parser; targets: set[char])		95
-nim	tryRecoverToNextLine	kdl/new_error.html#tryRecoverToNextLine,Parser	proc tryRecoverToNextLine(p: Parser)		103
-nim	resumeAfterCut	kdl/new_error.html#resumeAfterCut,Parser,proc(Parser),set[char]	proc resumeAfterCut[T](p: Parser; parser: proc (p: Parser): ParseResult[T];\n                  recoverTargets: set[char] = {}): ParseResult[T]		112
-nim	expectedError	kdl/new_error.html#expectedError,Parser,string	proc expectedError(p: Parser; expected: string)		129
-nim	unexpectedEof	kdl/new_error.html#unexpectedEof,Parser,string	proc unexpectedEof(p: Parser; context: string = "")		137
-nim	invalidCharError	kdl/new_error.html#invalidCharError,Parser,string	proc invalidCharError(p: Parser; context: string)		150
-nim	disallowedCodePointError	kdl/new_error.html#disallowedCodePointError,Parser,Rune	proc disallowedCodePointError(p: Parser; r: Rune)		159
+nim	lineCol	kdl/new_error.html#lineCol,string,int	proc lineCol(source: string; offset: int): tuple[line, col, lineStart: int]		13
+nim	formatError	kdl/new_error.html#formatError,ParseError,string,string	proc formatError(error: ParseError; source: string; path = ""): string		24
+nim	formatErrors	kdl/new_error.html#formatErrors,seq[ParseError],string	proc formatErrors(errors: seq[ParseError]; source: string): string		73
+nim	hasErrors	kdl/new_error.html#hasErrors,Parser	proc hasErrors(p: Parser): bool		83
+nim	clearErrors	kdl/new_error.html#clearErrors,Parser	proc clearErrors(p: Parser)		87
+nim	errorMessage	kdl/new_error.html#errorMessage,Parser,string,string	proc errorMessage(p: Parser; source: string; path = ""): string		91
+nim	tryRecover	kdl/new_error.html#tryRecover,Parser,set[char]	proc tryRecover(p: Parser; targets: set[char])		99
+nim	tryRecoverToNextLine	kdl/new_error.html#tryRecoverToNextLine,Parser	proc tryRecoverToNextLine(p: Parser)		107
+nim	resumeAfterCut	kdl/new_error.html#resumeAfterCut,Parser,proc(Parser),set[char]	proc resumeAfterCut[T](p: Parser; parser: proc (p: Parser): ParseResult[T];\n                  recoverTargets: set[char] = {}): ParseResult[T]		116
+nim	expectedError	kdl/new_error.html#expectedError,Parser,string	proc expectedError(p: Parser; expected: string)		133
+nim	unexpectedEof	kdl/new_error.html#unexpectedEof,Parser,string	proc unexpectedEof(p: Parser; context: string = "")		141
+nim	invalidCharError	kdl/new_error.html#invalidCharError,Parser,string	proc invalidCharError(p: Parser; context: string)		154
+nim	disallowedCodePointError	kdl/new_error.html#disallowedCodePointError,Parser,Rune	proc disallowedCodePointError(p: Parser; r: Rune)		163

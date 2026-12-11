@@ -321,7 +321,7 @@
           </ul></dd>
 <dt><a name="errorMessage" href="#errorMessage"><span>errorMessage:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="new_error: proc errorMessage(p: Parser; source: string): string" href="kdl/new_error.html#errorMessage%2CParser%2Cstring">new_error: proc errorMessage(p: Parser; source: string): string</a></li>
+          data-doc-search-tag="new_error: proc errorMessage(p: Parser; source: string; path = &quot;&quot;): string" href="kdl/new_error.html#errorMessage%2CParser%2Cstring%2Cstring">new_error: proc errorMessage(p: Parser; source: string; path = &quot;&quot;): string</a></li>
           </ul></dd>
 <dt><a name="escapeTable" href="#escapeTable"><span>escapeTable:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -369,7 +369,7 @@
           </ul></dd>
 <dt><a name="formatError" href="#formatError"><span>formatError:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="new_error: proc formatError(error: ParseError; source: string): string" href="kdl/new_error.html#formatError%2CParseError%2Cstring">new_error: proc formatError(error: ParseError; source: string): string</a></li>
+          data-doc-search-tag="new_error: proc formatError(error: ParseError; source: string; path = &quot;&quot;): string" href="kdl/new_error.html#formatError%2CParseError%2Cstring%2Cstring">new_error: proc formatError(error: ParseError; source: string; path = &quot;&quot;): string</a></li>
           </ul></dd>
 <dt><a name="formatErrors" href="#formatErrors"><span>formatErrors:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -715,6 +715,10 @@
 <li><a class="reference external"
           data-doc-search-tag="utils: type KdlSome" href="kdl/utils.html#KdlSome">utils: type KdlSome</a></li>
           </ul></dd>
+<dt><a name="KdlSpan" href="#KdlSpan"><span>KdlSpan:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="types: object KdlSpan" href="kdl/types.html#KdlSpan">types: object KdlSpan</a></li>
+          </ul></dd>
 <dt><a name="KdlVal" href="#KdlVal"><span>KdlVal:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="types: object KdlVal" href="kdl/types.html#KdlVal">types: object KdlVal</a></li>
@@ -843,6 +847,10 @@
 <li><a class="reference external"
           data-doc-search-tag="types: enum KValKind" href="kdl/types.html#KValKind">types: enum KValKind</a></li>
           </ul></dd>
+<dt><a name="lineCol" href="#lineCol"><span>lineCol:</span></a></dt><dd><ul class="simple">
+<li><a class="reference external"
+          data-doc-search-tag="new_error: proc lineCol(source: string; offset: int): tuple[line, col, lineStart: int]" href="kdl/new_error.html#lineCol%2Cstring%2Cint">new_error: proc lineCol(source: string; offset: int): tuple[line, col, lineStart: int]</a></li>
+          </ul></dd>
 <dt><a name="List" href="#List"><span>List:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
           data-doc-search-tag="utils: type List" href="kdl/utils.html#List">utils: type List</a></li>
@@ -881,7 +889,7 @@
           </ul></dd>
 <dt><a name="parseKdl" href="#parseKdl"><span>parseKdl:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
-          data-doc-search-tag="parser: proc parseKdl(source: string): KdlDoc" href="kdl/parser.html#parseKdl%2Cstring">parser: proc parseKdl(source: string): KdlDoc</a></li>
+          data-doc-search-tag="parser: proc parseKdl(source: string; path = &quot;&quot;): KdlDoc" href="kdl/parser.html#parseKdl%2Cstring%2Cstring">parser: proc parseKdl(source: string; path = &quot;&quot;): KdlDoc</a></li>
           </ul></dd>
 <dt><a name="parseKdlFile" href="#parseKdlFile"><span>parseKdlFile:</span></a></dt><dd><ul class="simple">
 <li><a class="reference external"
@@ -1157,7 +1165,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 12:02:06 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 22:47:53 UTC</small>
       </div>
     </div>
   </div>

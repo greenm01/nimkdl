@@ -103,35 +103,35 @@ nim	`$`	kdl/nodes.html#$,KdlDoc	proc `$`(doc: KdlDoc): string		757
 nim	`==`	kdl/nodes.html#==,KdlVal,KdlVal	proc `==`(val1, val2: KdlVal): bool		761
 nim	`==`	kdl/nodes.html#==,KdlVal,T	proc `==`[T: Value](val: KdlVal; x: T): bool		815
 nim	`==`	kdl/nodes.html#==,KdlNode,KdlNode	proc `==`(node1, node2: KdlNode): bool		849
-nim	`[]`	kdl/nodes.html#[],KdlNode,string	proc `[]`(node: KdlNode; key: string): KdlVal		853
-nim	`[]`	kdl/nodes.html#[],KdlNode,string_2	proc `[]`(node: var KdlNode; key: string): var KdlVal		857
-nim	`[]=`	kdl/nodes.html#[]=,KdlNode,string,KdlVal	proc `[]=`(node: var KdlNode; key: string; val: KdlVal)		861
-nim	contains	kdl/nodes.html#contains,KdlNode,string	proc contains(node: KdlNode; key: string): bool		865
-nim	contains	kdl/nodes.html#contains,KdlNode,KdlVal	proc contains(node: KdlNode; val: KdlVal): bool		869
-nim	contains	kdl/nodes.html#contains,KdlNode,KdlNode	proc contains(node: KdlNode; child: KdlNode): bool		873
-nim	contains	kdl/nodes.html#contains,KdlDoc,string	proc contains(doc: KdlDoc; name: string): bool		877
-nim	add	kdl/nodes.html#add,KdlNode,KdlVal	proc add(node: var KdlNode; val: KdlVal)		883
-nim	add	kdl/nodes.html#add,KdlNode,KdlNode	proc add(node: var KdlNode; child: KdlNode)		888
-nim	findFirst	kdl/nodes.html#findFirst,KdlDoc,string	proc findFirst(doc: KdlDoc; name: string): int		893
-nim	findLast	kdl/nodes.html#findLast,KdlDoc,string	proc findLast(doc: KdlDoc; name: string): int		902
-nim	find	kdl/nodes.html#find,KdlDoc,string	proc find(doc: KdlDoc; name: string): seq[KdlNode]		910
-nim	findNode	kdl/nodes.html#findNode,KdlDoc,string	proc findNode(doc: KdlDoc; name: string): Option[KdlNode]		918
-nim	findChild	kdl/nodes.html#findChild,KdlNode,string	proc findChild(node: KdlNode; name: string): Option[KdlNode]		931
-nim	hasChild	kdl/nodes.html#hasChild,KdlNode,string	proc hasChild(node: KdlNode; name: string): bool		945
-nim	childVal	kdl/nodes.html#childVal,KdlNode,string	proc childVal(node: KdlNode; name: string): Option[KdlVal]		959
-nim	childString	kdl/nodes.html#childString,KdlNode,string,string	proc childString(node: KdlNode; name: string; default: string): string		977
-nim	childInt	kdl/nodes.html#childInt,KdlNode,string,int64	proc childInt(node: KdlNode; name: string; default: int64): int64		995
-nim	childFloat	kdl/nodes.html#childFloat,KdlNode,string,float64	proc childFloat(node: KdlNode; name: string; default: float64): float64		1013
-nim	childBool	kdl/nodes.html#childBool,KdlNode,string,bool	proc childBool(node: KdlNode; name: string; default: bool): bool		1035
-nim	toKdlVal	kdl/nodes.html#toKdlVal.m,untyped	macro toKdlVal(body: untyped): KdlVal		1116
-nim	toKdlNode	kdl/nodes.html#toKdlNode.m,untyped	macro toKdlNode(body: untyped): KdlNode		1122
-nim	toKdlDoc	kdl/nodes.html#toKdlDoc.m,untyped	macro toKdlDoc(body: untyped): KdlDoc		1144
-nim	toKdlArgs	kdl/nodes.html#toKdlArgs.m,varargs[untyped]	macro toKdlArgs(args: varargs[untyped]): untyped		1171
-nim	toKdlProps	kdl/nodes.html#toKdlProps.m,untyped	macro toKdlProps(props: untyped): Table[string, KdlVal]		1184
+nim	`[]`	kdl/nodes.html#[],KdlNode,string	proc `[]`(node: KdlNode; key: string): KdlVal		856
+nim	`[]`	kdl/nodes.html#[],KdlNode,string_2	proc `[]`(node: var KdlNode; key: string): var KdlVal		860
+nim	`[]=`	kdl/nodes.html#[]=,KdlNode,string,KdlVal	proc `[]=`(node: var KdlNode; key: string; val: KdlVal)		864
+nim	contains	kdl/nodes.html#contains,KdlNode,string	proc contains(node: KdlNode; key: string): bool		868
+nim	contains	kdl/nodes.html#contains,KdlNode,KdlVal	proc contains(node: KdlNode; val: KdlVal): bool		872
+nim	contains	kdl/nodes.html#contains,KdlNode,KdlNode	proc contains(node: KdlNode; child: KdlNode): bool		876
+nim	contains	kdl/nodes.html#contains,KdlDoc,string	proc contains(doc: KdlDoc; name: string): bool		880
+nim	add	kdl/nodes.html#add,KdlNode,KdlVal	proc add(node: var KdlNode; val: KdlVal)		886
+nim	add	kdl/nodes.html#add,KdlNode,KdlNode	proc add(node: var KdlNode; child: KdlNode)		891
+nim	findFirst	kdl/nodes.html#findFirst,KdlDoc,string	proc findFirst(doc: KdlDoc; name: string): int		896
+nim	findLast	kdl/nodes.html#findLast,KdlDoc,string	proc findLast(doc: KdlDoc; name: string): int		905
+nim	find	kdl/nodes.html#find,KdlDoc,string	proc find(doc: KdlDoc; name: string): seq[KdlNode]		913
+nim	findNode	kdl/nodes.html#findNode,KdlDoc,string	proc findNode(doc: KdlDoc; name: string): Option[KdlNode]		921
+nim	findChild	kdl/nodes.html#findChild,KdlNode,string	proc findChild(node: KdlNode; name: string): Option[KdlNode]		934
+nim	hasChild	kdl/nodes.html#hasChild,KdlNode,string	proc hasChild(node: KdlNode; name: string): bool		948
+nim	childVal	kdl/nodes.html#childVal,KdlNode,string	proc childVal(node: KdlNode; name: string): Option[KdlVal]		962
+nim	childString	kdl/nodes.html#childString,KdlNode,string,string	proc childString(node: KdlNode; name: string; default: string): string		980
+nim	childInt	kdl/nodes.html#childInt,KdlNode,string,int64	proc childInt(node: KdlNode; name: string; default: int64): int64		998
+nim	childFloat	kdl/nodes.html#childFloat,KdlNode,string,float64	proc childFloat(node: KdlNode; name: string; default: float64): float64		1016
+nim	childBool	kdl/nodes.html#childBool,KdlNode,string,bool	proc childBool(node: KdlNode; name: string; default: bool): bool		1038
+nim	toKdlVal	kdl/nodes.html#toKdlVal.m,untyped	macro toKdlVal(body: untyped): KdlVal		1119
+nim	toKdlNode	kdl/nodes.html#toKdlNode.m,untyped	macro toKdlNode(body: untyped): KdlNode		1125
+nim	toKdlDoc	kdl/nodes.html#toKdlDoc.m,untyped	macro toKdlDoc(body: untyped): KdlDoc		1147
+nim	toKdlArgs	kdl/nodes.html#toKdlArgs.m,varargs[untyped]	macro toKdlArgs(args: varargs[untyped]): untyped		1174
+nim	toKdlProps	kdl/nodes.html#toKdlProps.m,untyped	macro toKdlProps(props: untyped): Table[string, KdlVal]		1187
 nimgrp	initkval	kdl/nodes.html#initKVal-procs-all	proc		20
-nimgrp	[]	kdl/nodes.html#[]-procs-all	proc		853
+nimgrp	[]	kdl/nodes.html#[]-procs-all	proc		856
 nimgrp	==	kdl/nodes.html#==-procs-all	proc		761
 nimgrp	inline	kdl/nodes.html#inline-procs-all	proc		672
-nimgrp	contains	kdl/nodes.html#contains-procs-all	proc		865
-nimgrp	add	kdl/nodes.html#add-procs-all	proc		883
+nimgrp	contains	kdl/nodes.html#contains-procs-all	proc		868
+nimgrp	add	kdl/nodes.html#add-procs-all	proc		886
 nimgrp	$	kdl/nodes.html#$-procs-all	proc		593

@@ -22,17 +22,12 @@ formatting to the parser.
 
 ## Performance
 
-Built with `-d:release`, nimkdl parses about 3 MB/s, or 17,000 parses a
-second of the 238-byte `Cargo.kdl`. Most of that time goes to memory
-allocation, which is the next thing to fix.
+Built with `-d:release`, nimkdl parses about 20 MB/s, or 136,000 parses a
+second of the 238-byte `Cargo.kdl`.
 
 ```bash
 nim c -r -d:release benchmark.nim
 ```
-
-[BENCHMARK_COMPARISON.md](BENCHMARK_COMPARISON.md) compares an older build
-with kdl-rs. That build used `-ffast-math`, which nimkdl dropped because it
-breaks `#nan`.
 
 ## Installation
 

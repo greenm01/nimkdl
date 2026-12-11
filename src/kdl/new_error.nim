@@ -5,7 +5,6 @@
 ## formatting them for display.
 
 import std/[strutils, options, unicode]
-import ./format
 import ./combinator
 
 # Re-export ParseError from combinator for convenience

@@ -4,10 +4,14 @@
 ## using combinator-style abstractions. It's inspired by Winnow (Rust) but
 ## implemented in idiomatic Nim.
 
-import std/[options, unicode]
-import ./format
+import std/[options, strutils, unicode]
 
 type
+  Span* = object
+    ## A range of the source, for error reporting.
+    start*: int
+    len*: int
+
   ParseError* = object
     ## Represents a parsing error with location and context
     span*: Span               ## Where the error occurred
@@ -32,6 +36,9 @@ type
 
 # Constructor procs
 
+proc initSpan*(start, len: int): Span =
+  Span(start: start, len: len)
+
 proc initParser*(source: string): Parser =
   ## Creates a new Parser for the given source string
   Parser(source: source, pos: 0, errors: @[])
@@ -44,7 +51,7 @@ proc initParseError*(span: Span, message: Option[string] = none(string),
 
 # Result constructors
 
-proc success*[T](value: T, endPos: int): ParseResult[T] =
+proc success*[T](value: sink T, endPos: int): ParseResult[T] =
   ## Creates a successful parse result
   ParseResult[T](ok: true, value: value, endPos: endPos)
 
@@ -162,14 +169,16 @@ proc tryChar*(p: Parser, expected: char): ParseResult[char] =
   else:
     return failure[char]()
 
-proc tryStr*(p: Parser, expected: string): ParseResult[string] =
-  ## Tries to parse a string without adding errors
-  let maybeStr = p.peekStr(expected.len)
-  if maybeStr.isSome and maybeStr.get == expected:
+proc lookingAt*(p: Parser, expected: string): bool {.inline.} =
+  ## True if the input at the current position starts with `expected`.
+  p.source.continuesWith(expected, p.pos)
+
+proc tryStr*(p: Parser, expected: string): ParseResult[bool] =
+  if p.lookingAt(expected):
     p.advance(expected.len)
-    return success(expected, p.pos)
+    return success(true, p.pos)
   else:
-    return failure[string]()
+    return failure[bool]()
 
 proc expect*(p: Parser, expected: char): ParseResult[char] =
   ## Parses an expected character (adds error on failure)
@@ -185,15 +194,13 @@ proc expect*(p: Parser, expected: char): ParseResult[char] =
     p.addError("Expected '" & $expected & "' but found '" & $c & "'")
     return failure[char]()
 
-proc expectStr*(p: Parser, expected: string): ParseResult[string] =
-  ## Parses an expected string (adds error on failure)
-  let maybeStr = p.peekStr(expected.len)
-  if maybeStr.isSome and maybeStr.get == expected:
+proc expectStr*(p: Parser, expected: string): ParseResult[bool] =
+  if p.lookingAt(expected):
     p.advance(expected.len)
-    return success(expected, p.pos)
+    return success(true, p.pos)
   else:
     p.addError("Expected '" & expected & "'")
-    return failure[string]()
+    return failure[bool]()
 
 proc takeWhile*(p: Parser, predicate: proc(c: char): bool): string =
   ## Takes characters while predicate is true

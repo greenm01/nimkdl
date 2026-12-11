@@ -18,6 +18,9 @@
 - `nimble docs` runs again.
 
 ### Changed
+- The parser no longer allocates for whitespace, copies subtrees as it
+  returns, or parses arguments twice.
+- Removed the unused `kdl/format` and `kdl/internal_types` modules.
 - Dropped `-d:danger`, `-march=native`, and `-ffast-math` from the nimble
   file. `-ffast-math` printed `#nan` as `nan`.
 - Synced the test suite with kdl-org/kdl. Three float-formatting tests are

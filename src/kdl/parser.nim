@@ -8,13 +8,11 @@ import std/[strutils, unicode, options]
 import bigints
 import ./types
 import ./nodes
-import ./format
 import ./combinator
 import ./new_error
-import ./internal_types
 
 # Forward declarations
-proc nodes(p: Parser): ParseResult[seq[InternalNode]]
+proc nodes(p: Parser): ParseResult[seq[KdlNode]]
 
 # Helper functions moved to top to avoid type inference issues
 
@@ -81,88 +79,68 @@ proc parseDecimalDigitsInt(p: Parser, allowSign: bool = true): ParseResult[int64
 
   return ParseResult[int64](ok: true, value: value, endPos: p.pos)
 
-proc slashdash(p: Parser): ParseResult[string] =
-  if p.tryStr("/-").ok:
-    return ParseResult[string](ok: true, value: "/-", endPos: p.pos)
-  return ParseResult[string](ok: false)
+proc slashdash(p: Parser): bool =
+  p.tryStr("/-").ok
 
-# Character-level parsers
+# Character-level parsers. These consume input and report success; none of
+# them allocate.
 
-const NEWLINES = [
-  "\r\n",      # CRLF
-  "\r",        # CR
-  "\n",        # LF
-  "\u{0085}",  # NEL
-  "\u{000B}",  # VT
-  "\u{000C}",  # FF
-  "\u{2028}",  # LS
-  "\u{2029}",  # PS
-]
-
-proc newline(p: Parser): ParseResult[string] =
-  ## Parses a newline sequence
-  for nl in NEWLINES:
-    let maybeStr = p.peekStr(nl.len)
-    if maybeStr.isSome and maybeStr.get == nl:
-      p.advance(nl.len)
-      return success(nl, p.pos)
-  return failure[string]()
-
-proc unicodeSpace(p: Parser): ParseResult[string] =
-  ## Parses a single Unicode whitespace character
+proc newline(p: Parser): bool =
+  ## Consumes one newline: CRLF, CR, LF, NEL, VT, FF, LS, or PS.
   if p.atEnd():
-    return failure[string]()
-
-  let c = p.source[p.pos]
-
-  # ASCII fast path (covers 99% of cases)
-  if c == ' ' or c == '\t':
-    let start = p.pos
+    return false
+  case p.source[p.pos]
+  of '\n', '\x0B', '\x0C':
     p.pos += 1
-    return success(p.source[start ..< p.pos], p.pos)
+  of '\r':
+    p.pos += (if p.pos + 1 < p.source.len and p.source[p.pos + 1] == '\n': 2 else: 1)
+  of '\xC2':
+    if not p.lookingAt("\u0085"):
+      return false
+    p.pos += 2
+  of '\xE2':
+    if not (p.lookingAt("\u2028") or p.lookingAt("\u2029")):
+      return false
+    p.pos += 3
+  else:
+    return false
+  true
 
-  # Unicode slow path
-  var pos = p.pos
-  let r = p.source.runeAt(pos)
-
+proc unicodeSpace(p: Parser): bool =
+  ## Consumes one Unicode space character.
+  if p.atEnd():
+    return false
+  let c = p.source[p.pos]
+  if c == ' ' or c == '\t':
+    p.pos += 1
+    return true
+  if c.ord < 0x80:
+    return false
+  let r = p.source.runeAt(p.pos)
   if isUnicodeSpace(r):
-    let start = p.pos
     p.pos += r.size
-    return success(p.source[start ..< p.pos], p.pos)
+    return true
+  false
 
-  return failure[string]()
-
-proc singleLineComment(p: Parser): ParseResult[string] =
-  ## Parses a single-line comment starting with //
-  let start = p.pos
+proc singleLineComment(p: Parser): bool =
+  ## Consumes a // comment, up to but not including the newline.
   if not p.tryStr("//").ok:
-    return failure[string]()
+    return false
+  while not p.atEnd() and p.source[p.pos] notin {'\n', '\r'}:
+    p.pos += 1
+  true
 
-  # Take everything until newline
-  while not p.atEnd():
-    let c = p.source[p.pos]
-    if c == '\n' or c == '\r':
-      break
-    p.advance()
-
-  # Single slice
-  return success(p.source[start ..< p.pos], p.pos)
-
-proc multiLineComment(p: Parser): ParseResult[string] =
-  ## Parses a multi-line comment /* ... */ with nesting support
-  let start = p.pos
+proc multiLineComment(p: Parser): bool =
+  ## Consumes a /* */ comment, which may nest.
   if not p.tryStr("/*").ok:
-    return failure[string]()
+    return false
 
   var depth = 1
-
   while not p.atEnd() and depth > 0:
-    # Check for nested comment start
-    if p.peekStr(2).isSome and p.peekStr(2).get == "/*":
+    if p.lookingAt("/*"):
       p.advance(2)
       depth += 1
-    # Check for comment end
-    elif p.peekStr(2).isSome and p.peekStr(2).get == "*/":
+    elif p.lookingAt("*/"):
       p.advance(2)
       depth -= 1
     else:
@@ -170,104 +148,57 @@ proc multiLineComment(p: Parser): ParseResult[string] =
 
   if depth > 0:
     p.addError("Unclosed multi-line comment", "expected */")
-    return failure[string]()
+    return false
+  true
 
-  # Single slice at end
-  return success(p.source[start ..< p.pos], p.pos)
+proc ws(p: Parser): bool =
+  ## Consumes one Unicode space or multi-line comment.
+  unicodeSpace(p) or multiLineComment(p)
 
-proc ws(p: Parser): ParseResult[string] =
-  ## Parses whitespace (unicode space or multi-line comment)
-  let usRes = unicodeSpace(p)
-  if usRes.ok:
-    return usRes
+proc wss(p: Parser) =
+  ## Consumes zero or more whitespace.
+  while ws(p):
+    discard
 
-  let mlcRes = multiLineComment(p)
-  if mlcRes.ok:
-    return mlcRes
+proc wsp(p: Parser): bool =
+  ## Consumes one or more whitespace.
+  if not ws(p):
+    return false
+  wss(p)
+  true
 
-  return failure[string]()
+proc lineSpace(p: Parser): bool =
+  ## Consumes a newline, whitespace, or single-line comment.
+  newline(p) or ws(p) or singleLineComment(p)
 
-proc wss(p: Parser): string =
-  ## Parses zero or more whitespace
-  let startPos = p.pos
-  while true:
-    let res = ws(p)
-    if not res.ok:
-      break
-  # Single slice operation
-  if p.pos > startPos:
-    result = p.source[startPos ..< p.pos]
-  else:
-    result = ""
-
-proc wsp(p: Parser): ParseResult[string] =
-  ## Parses one or more whitespace
-  let first = ws(p)
-  if not first.ok:
-    return failure[string]()
-
-  var spaces = first.value
-  spaces.add(wss(p))
-  return success(spaces, p.pos)
-
-proc lineSpace(p: Parser): ParseResult[string] =
-  ## Parses line-space: newline | ws | single-line-comment
-  let nlRes = newline(p)
-  if nlRes.ok:
-    return nlRes
-
-  let wsRes = ws(p)
-  if wsRes.ok:
-    return wsRes
-
-  let slcRes = singleLineComment(p)
-  if slcRes.ok:
-    return slcRes
-
-  return failure[string]()
-
-proc escline(p: Parser): ParseResult[string] =
-  ## Parses an escaped line continuation: \ + (whitespace|comment) + newline + whitespace
+proc escline(p: Parser): bool =
+  ## Consumes a line continuation: \ then optional whitespace and comment,
+  ## then a newline or the end of input.
   let start = p.pos
   if not p.tryChar('\\').ok:
-    return failure[string]()
+    return false
 
-  var escape = "\\"
-  escape.add(wss(p))
+  wss(p)
+  discard singleLineComment(p)
 
-  # Also try to consume single-line comment before newline
-  let slcRes = singleLineComment(p)
-  if slcRes.ok:
-    escape.add(slcRes.value)
-
-  let nlRes = newline(p)
-  if nlRes.ok:
-    escape.add(nlRes.value)
-    escape.add(wss(p))
-    return success(escape, p.pos)
-
-  # If no newline but at EOF, escline is still valid
+  if newline(p):
+    wss(p)
+    return true
   if p.atEnd():
-    return success(escape, p.pos)
+    return true
 
-  # Not followed by newline or EOF - invalid escline
   p.pos = start
-  return failure[string]()
+  false
 
-proc nodeSpace(p: Parser): ParseResult[string] =
-  ## Parses node-space: (ws* escline ws*) | ws+
+proc nodeSpace(p: Parser): bool =
+  ## Consumes node-space: (ws* escline ws*) | ws+
   let start = p.pos
-
-  # Try: ws* escline ws*
-  let leading = wss(p)
-  let escRes = escline(p)
-  if escRes.ok:
-    let trailing = wss(p)
-    return success(leading & escRes.value & trailing, p.pos)
-
-  # Reset and try ws+
+  wss(p)
+  if escline(p):
+    wss(p)
+    return true
   p.pos = start
-  return wsp(p)
+  wsp(p)
 
 # String parsing
 
@@ -466,13 +397,13 @@ proc quotedString(p: Parser): ParseResult[KdlVal] =
     return failure[KdlVal]()
 
   # Check for multiline string (""")
-  let isMultiline = p.peekStr(2).isSome and p.peekStr(2).get == "\"\""
+  let isMultiline = p.lookingAt("\"\"")
   if isMultiline:
     p.advance(2)  # consume the other two quotes
 
     # Must have at least one newline after opening """
     let nlRes = newline(p)
-    if not nlRes.ok:
+    if not nlRes:
       p.addError("Multiline string must start with a newline")
       return failure[KdlVal]()
 
@@ -485,7 +416,7 @@ proc quotedString(p: Parser): ParseResult[KdlVal] =
 
       # Check for closing """
       if c == '"':
-        if p.peekStr(3).isSome and p.peekStr(3).get == "\"\"\"":
+        if p.lookingAt("\"\"\""):
           # KDL v2: The closing delimiter line must only contain whitespace before """
           # Check if currentLine has any non-whitespace content
           var hasNonWhitespace = false
@@ -563,7 +494,7 @@ proc quotedString(p: Parser): ParseResult[KdlVal] =
         lines.add(currentLine)
         currentLine = ""
         let nlRes = newline(p)
-        if not nlRes.ok:
+        if not nlRes:
           p.advance()
       else:
         currentLine.add(c)
@@ -614,7 +545,7 @@ proc rawString(p: Parser): ParseResult[KdlVal] =
     return failure[KdlVal]()
 
   # Check for triple-quote (multiline raw string)
-  let isMultiline = p.peekStr(3).isSome and p.peekStr(3).get == "\"\"\""
+  let isMultiline = p.lookingAt("\"\"\"")
 
   if isMultiline:
     # Multiline raw string
@@ -622,7 +553,7 @@ proc rawString(p: Parser): ParseResult[KdlVal] =
 
     # Must have at least one newline after opening """
     let nlRes = newline(p)
-    if not nlRes.ok:
+    if not nlRes:
       p.addError("Multiline raw string must start with a newline")
       return failure[KdlVal]()
 
@@ -632,7 +563,7 @@ proc rawString(p: Parser): ParseResult[KdlVal] =
 
     while not p.atEnd():
       # Check for closing """ followed by matching hashes
-      if p.peekStr(3).isSome and p.peekStr(3).get == "\"\"\"":
+      if p.lookingAt("\"\"\""):
         let afterQuotes = p.pos + 3
         var closingHashes = 0
         var checkPos = afterQuotes
@@ -653,7 +584,7 @@ proc rawString(p: Parser): ParseResult[KdlVal] =
         lines.add(currentLine)
         currentLine = ""
         let nlRes = newline(p)
-        if not nlRes.ok:
+        if not nlRes:
           p.advance()
       else:
         currentLine.add(c)
@@ -827,48 +758,32 @@ proc identifierString(p: Parser): ParseResult[KdlVal] =
 
   return success(initKString(ident), p.pos)
 
-proc string(p: Parser): ParseResult[tuple[value: KdlVal, repr: string]] =
-  ## Parses any form of string and returns the value + original representation
+proc anyString(p: Parser): ParseResult[KdlVal] =
+  ## Parses a raw, quoted, or identifier string.
   let start = p.pos
 
-  # Try raw string first (starts with #)
   let rawRes = rawString(p)
   if rawRes.ok:
-    let repr = p.source[start ..< p.pos]
-    return success((rawRes.value, repr), p.pos)
+    return rawRes
 
-  # Try quoted string
   p.pos = start
   let quotedRes = quotedString(p)
   if quotedRes.ok:
-    let repr = p.source[start ..< p.pos]
-    return success((quotedRes.value, repr), p.pos)
+    return quotedRes
 
-  # Try identifier string
   p.pos = start
-  let identRes = identifierString(p)
-  if identRes.ok:
-    let repr = p.source[start ..< p.pos]
-    return success((identRes.value, repr), p.pos)
-
-  return failure[tuple[value: KdlVal, repr: string]]()
+  return identifierString(p)
 
 # Identifier parsing
 
-proc identifier(p: Parser): ParseResult[KdlIdentifier] =
-  ## Parses a KDL identifier
+proc identifier(p: Parser): ParseResult[string] =
+  ## Parses a KDL identifier (any string form).
   let start = p.pos
-  let strRes = string(p)
-  if not strRes.ok:
-    return failure[KdlIdentifier]()
-
-  let (val, repr) = strRes.value
-  if val.kind != KString:
+  var strRes = anyString(p)
+  if not strRes.ok or strRes.value.kind != KString:
     p.pos = start
-    return failure[KdlIdentifier]()
-
-  let span = p.span(start)
-  return success(initKdlIdentifier(val.str, some(repr), some(span)), p.pos)
+    return failure[string]()
+  return success(move strRes.value.str, p.pos)
 
 # Number parsing
 
@@ -1216,24 +1131,14 @@ proc parseInteger(p: Parser): ParseResult[KdlVal] =
     p.addError("Failed to parse integer")
     return failure[KdlVal]()
 
-proc parseNumber(p: Parser): ParseResult[tuple[value: KdlVal, repr: string]] =
-  ## Parses any number (float or integer) and returns value + original repr
+proc parseNumber(p: Parser): ParseResult[KdlVal] =
+  ## Parses a float or an integer.
   let start = p.pos
-
-  # Try float first (more specific)
   let floatRes = parseFloat(p)
   if floatRes.ok:
-    let repr = p.source[start ..< p.pos]
-    return success((floatRes.value, repr), p.pos)
-
-  # Try integer
+    return floatRes
   p.pos = start
-  let intRes = parseInteger(p)
-  if intRes.ok:
-    let repr = p.source[start ..< p.pos]
-    return success((intRes.value, repr), p.pos)
-
-  return failure[tuple[value: KdlVal, repr: string]]()
+  return parseInteger(p)
 
 # Value and Type Annotation parsing
 
@@ -1254,622 +1159,345 @@ proc valueTerminator(p: Parser): bool =
 
   # Check for whitespace/newline
   let savedPos = p.pos
-  if nodeSpace(p).ok or newline(p).ok:
+  if nodeSpace(p) or newline(p):
     p.pos = savedPos
     return true
 
   p.pos = savedPos
   return false
 
-proc ty(p: Parser): ParseResult[tuple[beforeTyName: string, ty: Option[KdlIdentifier], afterTyName: string]] =
-  ## Parses a type annotation: (type)
-
+proc ty(p: Parser): ParseResult[Option[string]] =
+  ## Parses a type annotation such as `(i32)`. Succeeds with `none` after
+  ## recovering from a malformed annotation, so parsing can continue.
   if not p.tryChar('(').ok:
-    return failure[tuple[beforeTyName: string, ty: Option[KdlIdentifier], afterTyName: string]]()
+    return failure[Option[string]]()
 
-  let beforeTyName = wss(p)
+  wss(p)
 
-  let idRes = identifier(p)
+  var idRes = identifier(p)
   if not idRes.ok:
     p.addError("Expected type identifier")
-    # Try to recover
     while not p.atEnd() and p.source[p.pos] != ')':
       p.advance()
     if not p.atEnd():
       p.advance()
-    return success((beforeTyName, none(KdlIdentifier), ""), p.pos)
+    return success(none(string), p.pos)
 
-  let afterTyName = wss(p)
+  wss(p)
 
   if not p.expect(')').ok:
     p.addError("Expected ')' after type annotation")
-    return failure[tuple[beforeTyName: string, ty: Option[KdlIdentifier], afterTyName: string]]()
+    return failure[Option[string]]()
 
-  return success((beforeTyName, some(idRes.value), afterTyName), p.pos)
+  return success(some(move idRes.value), p.pos)
 
-proc value(p: Parser): ParseResult[Option[InternalEntry]] =
-  ## Parses a value with optional type annotation
-  let start = p.pos
-
-  # Optional type annotation
-  var tyInfo: tuple[beforeTyName: string, ty: Option[KdlIdentifier], afterTyName: string]
-  var afterTy = ""
-
-  let tyRes = ty(p)
-  if tyRes.ok:
-    tyInfo = tyRes.value
-    afterTy = wss(p)
-  else:
-    tyInfo = ("", none(KdlIdentifier), "")
-
-  let valueStart = p.pos
-
-  # Try keyword
-  var valRes = keyword(p)
-  var repr = ""
-
-  if valRes.ok:
-    repr = p.source[valueStart ..< p.pos]
-  else:
-    # Try number
-    p.pos = valueStart
-    let numRes = parseNumber(p)
-    if numRes.ok:
-      valRes = success(numRes.value.value, p.pos)
-      repr = numRes.value.repr
-    else:
-      # Try string
-      p.pos = valueStart
-      let strRes = string(p)
-      if strRes.ok:
-        valRes = success(strRes.value.value, p.pos)
-        repr = strRes.value.repr
-      else:
-        # No valid value found
-        # If we parsed a type annotation, this is an error
-        if tyInfo.ty.isSome:
-          p.addError("Expected value after type annotation")
-        return success(none(InternalEntry), p.pos)
-
-  # Check for value terminator
+proc finishValue(p: Parser, val: sink KdlVal, tag: sink Option[string]): KdlVal =
+  ## Applies the type annotation and checks that the value is terminated.
+  result = val
+  if tag.isSome:
+    result.tag = tag
   if not valueTerminator(p):
     p.addError("Expected value terminator (space, newline, =, ), {, }, ;, or EOF)")
 
-  let format = some(KdlEntryFormat(
-    valueRepr: repr,
-    afterTy: afterTy,
-    beforeTyName: tyInfo.beforeTyName,
-    afterTyName: tyInfo.afterTyName,
-    leading: "",
-    trailing: "",
-    afterKey: "",
-    afterEq: "",
-    autoformatKeep: false
-  ))
+proc value(p: Parser): ParseResult[Option[KdlVal]] =
+  ## Parses a value with an optional type annotation.
+  var tag = none(string)
+  var tyRes = ty(p)
+  if tyRes.ok:
+    tag = move tyRes.value
+    wss(p)
 
-  let entry = initInternalEntry(
-    value = valRes.value,
-    ty = tyInfo.ty,
-    format = format,
-    span = some(p.span(start))
-  )
+  let valueStart = p.pos
 
-  return success(some(entry), p.pos)
+  var valRes = keyword(p)
+  if not valRes.ok:
+    p.pos = valueStart
+    valRes = parseNumber(p)
+    if not valRes.ok:
+      p.pos = valueStart
+      valRes = anyString(p)
+      if not valRes.ok:
+        if tag.isSome:
+          p.addError("Expected value after type annotation")
+        return success(none(KdlVal), p.pos)
+
+  return success(some(p.finishValue(move valRes.value, tag)), p.pos)
 
 # Node parsing
 
-# slashdash moved to top of file
+type Entry = object
+  ## An argument, or a property when `isProp` is set.
+  isProp: bool
+  key: string
+  value: KdlVal
 
-proc nodeEntry(p: Parser): ParseResult[Option[InternalEntry]] =
-  ## Parses a node entry (argument or property)
+proc skipSlashdashSpace(p: Parser) =
+  ## Consumes the whitespace, newlines, and line continuations after `/-`.
+  while nodeSpace(p) or lineSpace(p) or escline(p):
+    discard
+
+proc nodeEntry(p: Parser): ParseResult[Option[Entry]] =
+  ## Parses a node entry (argument or property).
   let start = p.pos
 
-  # Leading whitespace/comments
-  let leading = wss(p)
+  wss(p)
 
-  # Check for slashdash
-  let slashdashRes = slashdash(p)
-  if slashdashRes.ok:
-    # Slashdashed entry - parse but don't return it
-    # Consume whitespace/newlines after slashdash (could be on next line)
-    while true:
-      let nsRes = nodeSpace(p)
-      if nsRes.ok:
-        continue
-      let nlRes = newline(p)
-      if nlRes.ok:
-        continue
-      let lsRes = lineSpace(p)
-      if lsRes.ok:
-        continue
-      break
+  if slashdash(p):
+    # A slashdashed entry is parsed and discarded
+    while nodeSpace(p) or newline(p) or lineSpace(p):
+      discard
 
-    # Check if it's a children block (not an entry)
     if not p.atEnd() and p.source[p.pos] == '{':
-      # This is slashdash for children, not an entry
-      # Don't consume it here - let the caller handle it
-      # Reset position to before slashdash
+      # Slashdashed children; the caller handles them
       p.pos = start
-      return success(none(InternalEntry), p.pos)
+      return success(none(Entry), p.pos)
 
-    # Try to parse as property (key=value) or just value
     let savedPos = p.pos
-    # Try optional type annotation
     discard ty(p)
-    discard wss(p)
-    # Try identifier
-    let keyRes = identifier(p)
-    if keyRes.ok:
-      discard wss(p)
-      # Check for '='
+    wss(p)
+    if identifier(p).ok:
+      wss(p)
       if p.tryChar('=').ok:
-        discard wss(p)
-        # It's a property, parse the value
+        wss(p)
         let propValRes = value(p)
         if propValRes.ok and propValRes.value.isSome:
-          return success(none(InternalEntry), p.pos)
-        # KDL v2: Slashdash must be followed by valid property
+          return success(none(Entry), p.pos)
         p.addError("Slashdash (/-) must be followed by a valid entry")
-        return failure[Option[InternalEntry]]()
-    # Not a property, reset and parse as value
+        return failure[Option[Entry]]()
     p.pos = savedPos
     let valRes = value(p)
     if valRes.ok and valRes.value.isSome:
-      return success(none(InternalEntry), p.pos)
-    # KDL v2: Slashdash must be followed by valid value
+      return success(none(Entry), p.pos)
     p.addError("Slashdash (/-) must be followed by a valid entry")
-    return failure[Option[InternalEntry]]()
+    return failure[Option[Entry]]()
 
-  # Try to parse as property (key=value)
   let propStart = p.pos
 
-  # Try to parse optional type annotation
-  var tyInfo: tuple[beforeTyName: string, ty: Option[KdlIdentifier], afterTyName: string]
-  var afterTy = ""
-
-  let tyRes = ty(p)
+  var tag = none(string)
+  var tyRes = ty(p)
   if tyRes.ok:
-    tyInfo = tyRes.value
-    afterTy = wss(p)
-  else:
-    tyInfo = ("", none(KdlIdentifier), "")
+    tag = move tyRes.value
+    wss(p)
 
-  # Try to parse identifier
-  let keyRes = identifier(p)
-  if keyRes.ok:
-    let afterKey = wss(p)
+  # A string here is either a property key or an argument. Parse it once.
+  let strStart = p.pos
+  var strRes = anyString(p)
+  if strRes.ok and strRes.value.kind == KString:
+    let strEnd = p.pos
+    wss(p)
 
-    # Check for '='
     if p.tryChar('=').ok:
-      # KDL v2: Type annotations are not allowed before property keys
-      if tyInfo.ty.isSome:
+      if tag.isSome:
         p.pos = propStart
         p.addError("Type annotation not allowed before property key (only before values)")
-        return failure[Option[InternalEntry]]()
+        return failure[Option[Entry]]()
 
-      let afterEq = wss(p)
-
-      # Parse the value
-      let valRes = value(p)
-
+      wss(p)
+      var valRes = value(p)
       if valRes.ok and valRes.value.isSome:
-        var entry = valRes.value.get
-        entry.name = some(keyRes.value)
-
-        # Update format with property-specific fields
-        if entry.format.isSome:
-          var fmt = entry.format.get
-          fmt.leading = leading
-          fmt.afterKey = afterKey
-          fmt.afterEq = afterEq
-          entry.format = some(fmt)
-
-        return success(some(entry), p.pos)
-  else:
-    # Identifier parsing failed - check if it looks like a property with invalid key
-    # Try to manually consume what looks like an identifier to check if '=' follows
-    let savedPos = p.pos
-
-    # Skip identifier-like characters (this will consume reserved keywords too)
-    if not p.atEnd() and isIdentifierChar(p.source[p.pos]) and p.source[p.pos] notin Digits:
+        return success(some(Entry(isProp: true, key: move strRes.value.str,
+                                  value: move valRes.value.get)), p.pos)
+      # Not a valid property; fall through and report it as an argument
+    elif p.source[strStart] notin {'0'..'9', '+', '-'}:
+      # Not a number, so the string is the argument
+      p.pos = strEnd
+      return success(some(Entry(value: p.finishValue(move strRes.value, tag))), p.pos)
+  elif not strRes.ok:
+    # Something identifier-like followed by '=' is a property with an
+    # invalid key, such as a bare keyword
+    p.pos = propStart
+    if tag.isNone and not p.atEnd() and isIdentifierChar(p.source[p.pos]) and
+        p.source[p.pos] notin Digits:
       while not p.atEnd() and isIdentifierChar(p.source[p.pos]):
         p.advance()
-
-      # Now check if '=' follows (with optional whitespace)
-      discard wss(p)
+      wss(p)
       if not p.atEnd() and p.source[p.pos] == '=':
-        # This looks like a property with an invalid key (likely a reserved keyword)
         p.addError("Invalid property key (reserved keywords like 'true', 'false', 'null', 'inf', 'nan' cannot be used as bare identifiers)")
-        # Skip to next entry/terminator
-        while not p.atEnd():
-          let c = p.source[p.pos]
-          if c in {'\n', '\r', ';', '{', '}'}:
-            break
+        while not p.atEnd() and p.source[p.pos] notin {'\n', '\r', ';', '{', '}'}:
           p.advance()
-        return success(none(InternalEntry), p.pos)
+        return success(none(Entry), p.pos)
 
-    # Reset position - wasn't a property attempt
-    p.pos = savedPos
-
-  # Not a property, reset and try as argument
+  # An argument
   p.pos = propStart
-  let valRes = value(p)
-
+  var valRes = value(p)
   if valRes.ok and valRes.value.isSome:
-    var entry = valRes.value.get
-    if entry.format.isSome:
-      var fmt = entry.format.get
-      fmt.leading = leading
-      entry.format = some(fmt)
-    return success(some(entry), p.pos)
+    return success(some(Entry(value: move valRes.value.get)), p.pos)
 
-  return success(none(InternalEntry), p.pos)
+  return success(none(Entry), p.pos)
 
-proc nodeChildren(p: Parser): ParseResult[seq[InternalNode]] =
-  ## Parses node children: { nodes }
-
+proc nodeChildren(p: Parser): ParseResult[seq[KdlNode]] =
+  ## Parses a children block: { nodes }
   if not p.tryChar('{').ok:
-    return failure[seq[InternalNode]]()
+    return failure[seq[KdlNode]]()
 
-  # Parse nodes inside children block
-  let nodesRes = nodes(p)
+  var nodesRes = nodes(p)
 
   if not p.expect('}').ok:
     p.addError("Expected '}' to close children block")
-    return failure[seq[InternalNode]]()
+    return failure[seq[KdlNode]]()
 
   if nodesRes.ok:
-    return success(nodesRes.value, p.pos)
-  else:
-    return success(newSeq[InternalNode](), p.pos)
+    return success(move nodesRes.value, p.pos)
+  return success(newSeq[KdlNode](), p.pos)
 
-proc baseNode(p: Parser): ParseResult[InternalNode] =
-  ## Parses a base node (without leading whitespace)
-  let start = p.pos
+proc baseNode(p: Parser): ParseResult[KdlNode] =
+  ## Parses a node, without its leading whitespace or terminator.
+  var node: KdlNode
 
-  # Optional type annotation
-  var tyInfo: tuple[beforeTyName: string, ty: Option[KdlIdentifier], afterTyName: string]
-  var afterTy = ""
-
-  let tyRes = ty(p)
+  var tyRes = ty(p)
   if tyRes.ok:
-    tyInfo = tyRes.value
-    let nsRes = nodeSpace(p)
-    if nsRes.ok:
-      afterTy = nsRes.value
-  else:
-    tyInfo = ("", none(KdlIdentifier), "")
+    node.tag = move tyRes.value
+    discard nodeSpace(p)
 
-  # Node name
-  let nameRes = identifier(p)
+  var nameRes = identifier(p)
   if not nameRes.ok:
-    # If we parsed a type annotation, this is an error
-    if tyInfo.ty.isSome:
+    if node.tag.isSome:
       p.addError("Expected node name after type annotation")
-    return failure[InternalNode]()
+    return failure[KdlNode]()
+  node.name = move nameRes.value
 
-  # Check for invalid characters immediately after node name (KDL v2 spec violation)
-  # This catches cases like "foo(bar)" where special chars appear without whitespace
-  # Note: '{' is allowed (children block), but '(' is not (type annotations only before name)
+  # The name must be followed by whitespace, not "foo(bar)" or "foo\"x\""
   if not p.atEnd():
     let nextChar = p.source[p.pos]
     if nextChar in {'(', ')', '[', ']', '"', '\\'}:
       p.addError("Unexpected character '" & nextChar & "' after node name (whitespace required)")
-      return failure[InternalNode]()
+      return failure[KdlNode]()
 
-  var entries = newSeqOfCap[InternalEntry](8)  # Most nodes have < 8 entries
-  var children: Option[seq[InternalNode]] = none(seq[InternalNode])
-  var beforeChildren = ""
-  var hasRealChildren = false  # Track if we've seen a real (non-slashdashed) children block
+  var seenChildren = false  # Any children block, including slashdashed ones
+  var hasRealChildren = false
 
-  # Parse entries and children
   while true:
-    # Try node-space
     let savedPos = p.pos
-    let nsRes = nodeSpace(p)
-    if nsRes.ok:
-      # Try to parse entry or children
+    if nodeSpace(p):
       let entryStartPos = p.pos
-      let entryRes = nodeEntry(p)
-      if entryRes.ok:
-        # Check if entry was actually parsed by seeing if position advanced
-        if entryRes.value.isSome or p.pos != entryStartPos:
-          # Entry was parsed OR position advanced (slashdash consumed something)
-          if entryRes.value.isSome:
-            # KDL v2: Arguments/properties must come BEFORE children
-            if children.isSome:
-              p.addError("Arguments and properties must come before children block")
-              return failure[InternalNode]()
-            entries.add(entryRes.value.get)
-          # Continue parsing even if it was a slashdashed (None) entry
-          continue
+      var entryRes = nodeEntry(p)
+      if entryRes.ok and (entryRes.value.isSome or p.pos != entryStartPos):
+        if entryRes.value.isSome:
+          if seenChildren:
+            p.addError("Arguments and properties must come before children block")
+            return failure[KdlNode]()
+          var entry = move entryRes.value.get
+          if entry.isProp:
+            node.props[move entry.key] = move entry.value
+          else:
+            node.args.add(move entry.value)
+        continue
 
-      # Try children (don't reset position - we're already after node-space)
-      beforeChildren = nsRes.value
-
-      # Check for slashdash before children
-      let sdRes = slashdash(p)
-      if sdRes.ok:
-        # Slashdashed children - parse and discard
-        # Consume whitespace, newlines, and esclines after slashdash
-        while true:
-          if nodeSpace(p).ok:
-            continue
-          if lineSpace(p).ok:
-            continue
-          if escline(p).ok:
-            continue
-          break
+      if slashdash(p):
+        skipSlashdashSpace(p)
         discard nodeChildren(p)
-        # Even though children are slashdashed, mark that children block was encountered
-        # This enforces the ordering constraint: no arguments/properties after children
-        if not children.isSome:
-          children = some(newSeq[InternalNode]())
-        # Continue to check for more slashdashed or real children blocks
+        seenChildren = true
         continue
     else:
-      # No whitespace - but check for slashdash without preceding whitespace
-      # This allows: node "arg"/-otherarg
-      let sdRes = slashdash(p)
-      if sdRes.ok:
-        # Parse and discard the slashdashed entry
-        let entryRes = nodeEntry(p)
-        if entryRes.ok:
-          # Successfully consumed slashdashed entry, continue
+      # A slashdash may follow without whitespace: node "arg"/-other
+      if slashdash(p):
+        if nodeEntry(p).ok:
           continue
-        # If entry parsing failed, could be slashdashed children
-        p.pos = savedPos + 2  # Skip past '/-'
-        # Consume whitespace, newlines, and esclines after slashdash
-        while true:
-          if nodeSpace(p).ok:
-            continue
-          if lineSpace(p).ok:
-            continue
-          if escline(p).ok:
-            continue
-          break
+        p.pos = savedPos + 2  # Just past "/-"
+        skipSlashdashSpace(p)
         discard nodeChildren(p)
-        # Even though children are slashdashed, mark that children block was encountered
-        # This enforces the ordering constraint: no arguments/properties after children
-        if not children.isSome:
-          children = some(newSeq[InternalNode]())
-        # Continue to check for more slashdashed or real children blocks
+        seenChildren = true
         continue
 
-      # Try children without preceding whitespace
-      let childrenRes = nodeChildren(p)
+      var childrenRes = nodeChildren(p)
       if childrenRes.ok:
-        # KDL v2: A node can only have ONE real (non-slashdashed) children block
         if hasRealChildren:
           p.addError("Node cannot have multiple children blocks")
-          return failure[InternalNode]()
-        children = some(childrenRes.value)
+          return failure[KdlNode]()
+        node.children = move childrenRes.value
+        seenChildren = true
         hasRealChildren = true
 
-        # After children block, validate that what follows is a valid terminator
-        # (whitespace, newline, semicolon, EOF, or closing brace)
+        # The children block must be followed by a terminator
         if not p.atEnd():
           let nextChar = p.source[p.pos]
-          # Check if it's a valid terminator or slashdash
           if not (nextChar in {' ', '\t', '\r', '\n', ';', '}', '/'} or isUnicodeSpace(p.source.runeAt(p.pos))):
             p.addError("Missing terminator after children block (expected newline, semicolon, or EOF)")
-            return failure[InternalNode]()
+            return failure[KdlNode]()
 
-        # After children, check for slashdashed children without whitespace
-        # Example: node {} /-{}
-        let sdAfterRes = slashdash(p)
-        if sdAfterRes.ok:
-          # Consume any whitespace/newlines after slashdash
-          while true:
-            if nodeSpace(p).ok:
-              continue
-            if lineSpace(p).ok:
-              continue
-            if escline(p).ok:
-              continue
-            break
-          # Parse and discard the slashdashed children
+        # Slashdashed children may follow without whitespace: node {} /-{}
+        if slashdash(p):
+          skipSlashdashSpace(p)
           discard nodeChildren(p)
-          # Continue to check for more slashdashed children with whitespace
-          continue
-
-        # No immediate slashdash, but continue loop to check for slashdashed children with whitespace
-        # This allows: node { three } /-{ four } where there's space between them
         continue
 
-      # No entry or children, just whitespace - break
       p.pos = savedPos
       break
 
-  let format = some(KdlNodeFormat(
-    leading: "",
-    trailing: "",
-    beforeTyName: tyInfo.beforeTyName,
-    afterTyName: tyInfo.afterTyName,
-    afterTy: afterTy,
-    beforeChildren: beforeChildren,
-    beforeTerminator: "",
-    terminator: "\n"
-  ))
-
-  let node = initInternalNode(
-    name = nameRes.value,
-    ty = tyInfo.ty,
-    entries = entries,
-    children = children,
-    format = format,
-    span = some(p.span(start))
-  )
-
   return success(node, p.pos)
 
-proc node(p: Parser): ParseResult[InternalNode] =
-  ## Parses a node with leading whitespace and terminator
-
-  # Leading whitespace/comments (may include slashdash comments)
-  var leading = ""
+proc node(p: Parser): ParseResult[KdlNode] =
+  ## Parses a node with its leading whitespace and terminator.
   while true:
-    let lsRes = lineSpace(p)
-    if lsRes.ok:
-      leading.add(lsRes.value)
+    if lineSpace(p) or escline(p):
       continue
 
-    # Try escline
-    let escRes = escline(p)
-    if escRes.ok:
-      leading.add(escRes.value)
-      continue
-
-    # Check for slashdash of an entire node
-    let sdRes = slashdash(p)
-    if sdRes.ok:
-      leading.add(sdRes.value)
-      # Consume whitespace after slashdash
-      let sdWs = lineSpace(p)
-      if sdWs.ok:
-        leading.add(sdWs.value)
-      # Parse and discard the slashdashed node
+    # A slashdashed node is parsed and discarded
+    if slashdash(p):
+      discard lineSpace(p)
       discard baseNode(p)
-      # Consume terminator of slashdashed node
-      discard wss(p)
+      wss(p)
       if not p.atEnd():
-        let c = p.peek()
-        if c.isSome and c.get == ';':
+        if p.source[p.pos] == ';':
           p.advance()
         else:
           discard newline(p)
-      # Continue loop to check for more slashdashed nodes or whitespace
       continue
 
     break
 
-  # Parse the actual node
-  let nodeRes = baseNode(p)
+  var nodeRes = baseNode(p)
   if not nodeRes.ok:
-    return failure[InternalNode]()
+    return failure[KdlNode]()
 
-  var node = nodeRes.value
+  wss(p)
+  discard singleLineComment(p)
 
-  # Before terminator whitespace
-  var beforeTerminator = wss(p)
-
-  # Check for single-line comment before terminator
-  let slcRes = singleLineComment(p)
-  if slcRes.ok:
-    beforeTerminator.add(slcRes.value)
-
-  # Node terminator (semicolon, newline, or escline) - optional at EOF
-  var terminator = "\n"
+  # Terminator: semicolon, line continuation, or newline; optional at EOF
   if not p.atEnd():
-    let c = p.peek()
-    if c.isSome and c.get == ';':
+    if p.source[p.pos] == ';':
       p.advance()
-      terminator = ";"
-    else:
-      # Try escline first (backslash continuation)
-      let escRes = escline(p)
-      if escRes.ok:
-        terminator = escRes.value
-      else:
-        # Try regular newline
-        let nlRes = newline(p)
-        if nlRes.ok:
-          terminator = nlRes.value
+    elif not escline(p):
+      discard newline(p)
 
-  # Trailing whitespace
-  let trailing = wss(p)
+  wss(p)
+  return success(move nodeRes.value, p.pos)
 
-  # Update format
-  if node.format.isSome:
-    var fmt = node.format.get
-    fmt.leading = leading
-    fmt.beforeTerminator = beforeTerminator
-    fmt.terminator = terminator
-    fmt.trailing = trailing
-    node.format = some(fmt)
+proc nodes(p: Parser): ParseResult[seq[KdlNode]] =
+  ## Parses zero or more nodes.
+  var nodeList: seq[KdlNode]
 
-  return success(node, p.pos)
+  while lineSpace(p) or escline(p):
+    discard
 
-proc nodes(p: Parser): ParseResult[seq[InternalNode]] =
-  ## Parses zero or more nodes
-  var nodeList = newSeqOfCap[InternalNode](16)  # Typical document size
-
-  # Skip leading line-space (including escline)
-  while true:
-    let lsRes = lineSpace(p)
-    if lsRes.ok:
-      continue
-
-    # Also try escline
-    let escRes = escline(p)
-    if escRes.ok:
-      continue
-
-    break
-
-  # Parse nodes
   while not p.atEnd():
-    # Skip line-space and escline between nodes
-    while true:
-      let lsRes = lineSpace(p)
-      if lsRes.ok:
-        continue
-      let escRes = escline(p)
-      if escRes.ok:
-        continue
-      break
+    while lineSpace(p) or escline(p):
+      discard
 
-    # Check for slashdashed nodes before trying to parse a real node
-    while true:
-      let sdRes = slashdash(p)
-      if sdRes.ok:
-        # Consume whitespace after slashdash
-        while true:
-          let lsRes = lineSpace(p)
-          if lsRes.ok:
-            continue
-          break
-        # Parse and discard the slashdashed node
-        let slashdashNodeRes = node(p)
-        if not slashdashNodeRes.ok:
-          # KDL v2: Slashdash must be followed by something to comment out
-          p.addError("Slashdash (/-) must be followed by a node, argument, property, or children block")
-          return failure[seq[InternalNode]]()
-        continue
-      break
+    while slashdash(p):
+      while lineSpace(p):
+        discard
+      if not node(p).ok:
+        p.addError("Slashdash (/-) must be followed by a node, argument, property, or children block")
+        return failure[seq[KdlNode]]()
 
     let savedPos = p.pos
-    let nodeRes = node(p)
+    var nodeRes = node(p)
     if nodeRes.ok:
-      nodeList.add(nodeRes.value)
+      nodeList.add(move nodeRes.value)
     else:
-      # No more valid nodes
       p.pos = savedPos
       break
 
-  # Trailing line-space (including escline)
-  while true:
-    let lsRes = lineSpace(p)
-    if lsRes.ok:
-      continue
-
-    # Also try escline
-    let escRes = escline(p)
-    if escRes.ok:
-      continue
-
-    break
+  while lineSpace(p) or escline(p):
+    discard
 
   return success(nodeList, p.pos)
 
-proc document(p: Parser): ParseResult[seq[InternalNode]] =
-  ## Parses a complete KDL document
-
-  # Optional BOM (check without adding error)
-  if p.peekStr(3).isSome and p.peekStr(3).get == "\uFEFF":
+proc document(p: Parser): ParseResult[seq[KdlNode]] =
+  ## Parses a complete KDL document.
+  if p.lookingAt("﻿"):
     p.advance(3)
-
-  # Parse nodes
   return nodes(p)
 
 # Main entry point
@@ -1879,7 +1507,7 @@ proc parseKdl*(source: string): KdlDoc =
   ## Returns the parsed document or raises KdlParserError
   var p = initParser(source)
 
-  let docRes = document(p)
+  var docRes = document(p)
 
   if p.hasErrors():
     let errMsg = p.errorMessage(source)
@@ -1894,8 +1522,7 @@ proc parseKdl*(source: string): KdlDoc =
     let errMsg = p.errorMessage(source)
     raise newException(KdlParserError, errMsg)
 
-  # Convert internal representation to public API
-  return toPublicDoc(docRes.value)
+  return move docRes.value
 
 proc parseKdlFile*(path: string): KdlDoc =
   ## Load and parse a KDL file from the filesystem.

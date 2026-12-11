@@ -14,7 +14,7 @@
 ## Arguments are a sequence of values, while properties are an unordered table of string and values.
 ## Arguments and properties' values are represented by the object variant `KdlVal`. `KdlVal` can be of any kind `KString`, `KFloat`, `KBool`, `KNull` or `KInt`.
 runnableExamples:
-  let doc = parseKdl("node (i8)1 null key=\"val\" {child \"abc\" true}")
+  let doc = parseKdl("node (i8)1 #null key=\"val\" {child \"abc\" #true}")
     # You can also read files using parseKdlFile("file.kdl")
   assert doc ==
     @[ 
@@ -28,7 +28,7 @@ runnableExamples:
 
 ## ### Reading nodes
 runnableExamples:
-  let doc = parseKdl("(tag)node 1 null key=\"val\" {child \"abc\" true}")
+  let doc = parseKdl("(tag)node 1 #null key=\"val\" {child \"abc\" #true}")
 
   assert doc[0].name == "node"
   assert doc[0].tag.isSome and doc[0].tag.get == "tag" # Tags are Option[string]
@@ -42,7 +42,7 @@ runnableExamples:
 ## - `kBool`
 ## - `kInt`
 runnableExamples:
-  let doc = parseKdl("node 1 3.14 {child \"abc\" true}")
+  let doc = parseKdl("node 1 3.14 {child \"abc\" #true}")
 
   assert doc[0].args[0].kInt() == 1
   assert doc[0].args[1].kFloat() == 3.14
@@ -83,7 +83,7 @@ runnableExamples:
 
 ## ### Setting values
 runnableExamples:
-  var doc = parseKdl("node 1 3.14 {child \"abc\" true}")
+  var doc = parseKdl("node 1 3.14 {child \"abc\" #true}")
 
   doc[0].args[0].setInt(10)
   assert doc[0].args[0] == 10
@@ -108,7 +108,7 @@ runnableExamples:
     person(name = "pat")
 
   assert doc ==
-    parseKdl("(tag)node 1 true null key=\"val\" {child (pi)3.14}; person name=\"pat\"")
+    parseKdl("(tag)node 1 #true #null key=\"val\" {child (pi)3.14}; person name=\"pat\"")
 
   let node = toKdlNode:
     numbers(1, 2.13, 3.1e-10)
@@ -152,18 +152,9 @@ func indent(s: string, count: Natural, padding = " ", newLine = "\n"): string =
 
     result.add line
 
-func noSlashQuoted(s: string): string =
-  result = "\""
-  for c in s:
-    case c
-    of '"': result.add "\""
-    of '\\': result.add "\\\\"
-    else: result.add c
-  result.add "\""
-
 proc prettyIdent*(ident: string): string =
   if needsQuoting(ident):
-    ident.noSlashQuoted()
+    ident.quoted()
   else:
     ident
 

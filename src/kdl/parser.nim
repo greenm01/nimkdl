@@ -43,8 +43,10 @@ proc parseDecimalDigits(p: Parser, allowSign: bool = true): ParseResult[string] 
   return ParseResult[string](ok: true, value: numStr, endPos: p.pos)
 
 proc parseDecimalDigitsInt(p: Parser, allowSign: bool = true): ParseResult[int64] =
-  ## Parse decimal directly as int64 (no string allocation)
-  var value: int64 = 0
+  ## Parses a decimal as int64 without allocating. Fails, consuming nothing,
+  ## if the value overflows, so the caller can fall back to BigInt.
+  let start = p.pos
+  var magnitude: uint64 = 0
   var isNegative = false
 
   if allowSign and not p.atEnd() and (p.source[p.pos] == '+' or p.source[p.pos] == '-'):
@@ -52,25 +54,30 @@ proc parseDecimalDigitsInt(p: Parser, allowSign: bool = true): ParseResult[int64
     p.advance()
 
   if p.atEnd() or p.source[p.pos] notin Digits:
+    p.pos = start
     return ParseResult[int64](ok: false)
 
-  let digitStart = p.pos
+  # int64 holds magnitudes up to 2^63 - 1, or 2^63 when negative
+  let limit = if isNegative: uint64(high(int64)) + 1 else: uint64(high(int64))
+
   while not p.atEnd():
     let c = p.source[p.pos]
     if c in Digits:
-      # Inline: value = value * 10 + (c - '0')
-      value = value * 10 + (ord(c) - ord('0'))
+      let digit = uint64(ord(c) - ord('0'))
+      if magnitude > (limit - digit) div 10:
+        p.pos = start
+        return ParseResult[int64](ok: false)
+      magnitude = magnitude * 10 + digit
       p.advance()
     elif c == '_':
       p.advance()
     else:
       break
 
-  if p.pos == digitStart:
-    return ParseResult[int64](ok: false)
-
-  if isNegative:
-    value = -value
+  let value =
+    if not isNegative: int64(magnitude)
+    elif magnitude == uint64(high(int64)) + 1: low(int64)
+    else: -int64(magnitude)
 
   return ParseResult[int64](ok: true, value: value, endPos: p.pos)
 
@@ -433,11 +440,8 @@ proc escapedChar(p: Parser): ParseResult[string] =
       if codepoint >= 0xD800 and codepoint <= 0xDFFF:
         p.addError("Unicode surrogates (U+D800..U+DFFF) not allowed in escape sequences")
         return failure[string]()
-      let rune = Rune(codepoint)
-      if isDisallowedCodePoint(rune):
-        p.disallowedCodePointError(rune)
-        return failure[string]()
-      return success(rune.toUTF8, p.pos)
+      # Escapes may encode code points that are disallowed as literals.
+      return success(Rune(codepoint).toUTF8, p.pos)
     except:
       p.addError("Invalid Unicode escape")
       return failure[string]()
@@ -1157,26 +1161,41 @@ proc parseFloat(p: Parser): ParseResult[KdlVal] =
     p.addError("Failed to parse float")
     return failure[KdlVal]()
 
+proc intValue(n: BigInt): KdlVal =
+  ## Returns an int64 value when `n` fits, otherwise a BigInt.
+  let small = toInt[int64](n)
+  if small.isSome: initKInt(small.get) else: initKBigInt(n)
+
 proc parseInteger(p: Parser): ParseResult[KdlVal] =
   ## Parses an integer (decimal, hex, octal, or binary)
   let start = p.pos
 
+  # Hex, octal, and binary literals may be signed
+  var negative = false
+  if not p.atEnd() and p.source[p.pos] in {'+', '-'}:
+    negative = p.source[p.pos] == '-'
+    p.advance()
+  let radixStart = p.pos
+
+  template signed(n: BigInt): KdlVal =
+    intValue(if negative: -n else: n)
+
   # Try hex
   let hexRes = parseHexNumber(p)
   if hexRes.ok:
-    return success(initKBigInt(hexRes.value), p.pos)
+    return success(signed(hexRes.value), p.pos)
 
   # Try octal
-  p.pos = start
+  p.pos = radixStart
   let octRes = parseOctalNumber(p)
   if octRes.ok:
-    return success(initKBigInt(octRes.value), p.pos)
+    return success(signed(octRes.value), p.pos)
 
   # Try binary
-  p.pos = start
+  p.pos = radixStart
   let binRes = parseBinaryNumber(p)
   if binRes.ok:
-    return success(initKBigInt(binRes.value), p.pos)
+    return success(signed(binRes.value), p.pos)
 
   # Try decimal - direct int64 parsing first (fast path)
   p.pos = start
@@ -1192,7 +1211,7 @@ proc parseInteger(p: Parser): ParseResult[KdlVal] =
 
   try:
     let val = decStrRes.value.initBigInt
-    return success(initKBigInt(val), p.pos)
+    return success(intValue(val), p.pos)
   except:
     p.addError("Failed to parse integer")
     return failure[KdlVal]()
@@ -1882,6 +1901,7 @@ proc parseKdlFile*(path: string): KdlDoc =
   ## Load and parse a KDL file from the filesystem.
   ## Raises IOError if file cannot be read, KdlParserError if parsing fails.
   runnableExamples:
+    import kdl
     # let config = parseKdlFile("config.kdl")
     discard
 

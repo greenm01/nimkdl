@@ -394,10 +394,11 @@ proc enumHookKdl*(a: KdlVal, v: var enum) =
   case a.kind
   of KString:
     decodeEnumKdl(a.kString, v)
-  of KInt:
-    decodeEnumKdl(a.get(int), v)
   else:
-    fail &"expected string or int in {a}"
+    if a.isInt:
+      decodeEnumKdl(a.get(int), v)
+    else:
+      fail &"expected string or int in {a}"
 
 proc postHookKdl*(v: var auto) = discard
 

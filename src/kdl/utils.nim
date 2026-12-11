@@ -48,60 +48,61 @@ template check*(cond: untyped, msg = "") =
 proc `$`*(c: Coord): string =
   &"{c.line+1}:{c.col+1}"
 
+func needsUnicodeEscape(c: int32): bool =
+  ## Code points a quoted string must escape as `\u{...}`: control characters,
+  ## the rarer newlines, and those KDL 2.0 disallows as literals.
+  c < 0x20 or c == 0x7F or c == 0x85 or c == 0x2028 or c == 0x2029 or
+    c == 0xFEFF or c in 0xD800i32 .. 0xDFFFi32 or c in 0x200Ei32 .. 0x200Fi32 or
+    c in 0x202Ai32 .. 0x202Ei32 or c in 0x2066i32 .. 0x2069i32
+
 proc quoted*(x: string): string =
+  ## Returns `x` as a KDL quoted string.
+  result = newStringOfCap(x.len + 2)
   result.add '"'
-  var i = 0
-  while i < x.len:
-    var isEscape = false
-    for k, v in escapeTable:
-      # Don't escape space (KDL 2.0 spec - space escape is optional for readability)
-      if k == 's':
-        continue
-      if x.continuesWith(v, i):
-        result.add &"\\{k}"
-        i.inc v.len
-        isEscape = true
-        break
-    if not isEscape:
-      result.add x[i]
-      i.inc
+  for r in x.runes:
+    let c = r.int32
+    case c
+    of 0x0A: result.add "\\n"
+    of 0x0D: result.add "\\r"
+    of 0x09: result.add "\\t"
+    of 0x08: result.add "\\b"
+    of 0x0C: result.add "\\f"
+    of 0x5C: result.add "\\\\"
+    of 0x22: result.add "\\\""
+    else:
+      if needsUnicodeEscape(c):
+        result.add "\\u{"
+        result.add toLowerAscii(toHex(c.int, 4))
+        result.add '}'
+      else:
+        result.add r
   result.add '"'
 
 proc needsQuoting*(s: string): bool =
-  ## Returns true if the string needs to be quoted as a KDL identifier
-  ## KDL 2.0 spec: bare identifiers cannot:
-  ## - Be empty
-  ## - Look like numbers (start with digit, +/- digit, or . digit)
-  ## - Be disallowed keywords without # prefix (inf, -inf, nan)
-  ## - Contain special characters or whitespace
+  ## Returns true if `s` can't be a bare identifier: it's empty, a keyword,
+  ## looks like a number, or contains whitespace, `\\/(){}[];="#`, or a
+  ## disallowed code point.
 
   if s.len == 0:
     return true
 
-  # Check for disallowed bare keywords (must use # prefix in KDL 2.0)
-  if s in ["inf", "-inf", "nan"]:
+  if s in ["true", "false", "null", "inf", "-inf", "nan"]:
     return true
 
-  # Check if starts with numeric pattern
   if s[0] in Digits:
     return true
-  if s[0] == '.' and s.len > 1 and s[1] in Digits:
+  if s[0] in {'+', '-', '.'} and s.len > 1 and s[1] in Digits:
     return true
-  if s[0] in {'+', '-'} and s.len > 1 and s[1] in Digits:
+  if s[0] in {'+', '-'} and s.len > 2 and s[1] == '.' and s[2] in Digits:
     return true
 
-  # Check for special characters that require quoting
-  # KDL 2.0 spec: only these characters are disallowed in bare identifiers
   const nonIdenChars = {'\\', '/', '(', ')', '{', '}', ';', '[', ']', '=', '"', '#'}
-  for c in s:
-    if c in nonIdenChars:
+  for r in s.runes:
+    let c = r.int32
+    if c < 0x80 and char(c) in nonIdenChars:
       return true
-    # Check for whitespace
-    let rune = c.Rune
-    if rune.int in whitespaces:
-      return true
-    # Check for control characters (0x00-0x1F, 0x7F)
-    if rune.int <= 0x1F or rune.int == 0x7F:
+    if c == 0x20 or c.int in whitespaces or c in [0x0Bi32, 0x0A, 0x0D] or
+        needsUnicodeEscape(c):
       return true
 
   return false

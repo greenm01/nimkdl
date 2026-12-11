@@ -269,6 +269,7 @@ proc kInt*(val: KdlVal): int64 =
   of KUInt32:
     val.u32.int64
   of KUInt64:
+    check val.u64 <= uint64(high(int64)), "value doesn't fit in int64"
     val.u64.int64
   else:
     raise newException(ValueError, "Not an integer type")
@@ -874,16 +875,14 @@ proc setTo*[T: Value](val: var KdlVal, x: T) =
       val.setString(x)
     else:
       raise newException(ValueError, "Cannot set non-string KdlVal to a string")
-  elif T is SomeInteger:
+  elif T is SomeNumber:
+    # Keep val's kind: an int set to 3.14 becomes 3
     if val.isInt:
-      val.setInt(x)
+      val.setInt(when T is SomeFloat: x.int64 else: x)
+    elif val.isFloat:
+      val.setFloat(x.float)
     else:
-      raise newException(ValueError, "Cannot set non-integer KdlVal to an integer")
-  elif T is SomeFloat:
-    if val.isFloat:
-      val.setFloat(x)
-    else:
-      raise newException(ValueError, "Cannot set non-float KdlVal to a float")
+      raise newException(ValueError, "Cannot set non-numeric KdlVal to a number")
   elif T is bool:
     val.setBool(x)
   else:
@@ -1055,10 +1054,27 @@ proc `$`*(doc: KdlDoc): string =
     if e < doc.high:
       result.add "\n"
 
+proc intParts(val: KdlVal): tuple[negative: bool, magnitude: uint64] =
+  ## Sign and magnitude, for comparing integer kinds without overflow.
+  case val.kind
+  of KUInt8: (false, val.u8.uint64)
+  of KUInt16: (false, val.u16.uint64)
+  of KUInt32: (false, val.u32.uint64)
+  of KUInt64: (false, val.u64)
+  else:
+    let i = val.kInt()
+    if i < 0: (true, uint64(-(i + 1)) + 1) else: (false, uint64(i))
+
 proc `==`*(val1, val2: KdlVal): bool =
-  ## Checks if val1 and val2 have the same value. They must be of the same kind.
+  ## Checks if val1 and val2 hold the same value. Integers compare across
+  ## integer kinds and floats across float kinds, so `initKVal(1)` equals a
+  ## parsed `1`.
 
   if val1.kind != val2.kind:
+    if val1.kind != KBigInt and val2.kind != KBigInt and val1.isInt and val2.isInt:
+      return intParts(val1) == intParts(val2)
+    if val1.isFloat and val2.isFloat:
+      return val1.kFloat64() == val2.kFloat64()
     return false
 
   case val1.kind
@@ -1209,6 +1225,7 @@ proc find*(doc: KdlDoc, name: string): seq[KdlNode] =
 proc findNode*(doc: KdlDoc, name: string): Option[KdlNode] =
   ## Find top-level node by name, returns Option[KdlNode].
   runnableExamples:
+    import kdl
     let doc = parseKdl("server { host \"localhost\" }")
     assert doc.findNode("server").isSome
     assert doc.findNode("missing").isNone
@@ -1221,6 +1238,7 @@ proc findNode*(doc: KdlDoc, name: string): Option[KdlNode] =
 proc findChild*(node: KdlNode, name: string): Option[KdlNode] =
   ## Find child node by name, returns Option[KdlNode].
   runnableExamples:
+    import kdl
     let doc = parseKdl("server { host \"localhost\"; port 8080 }")
     let server = doc.findNode("server").get
     assert server.findChild("host").isSome
@@ -1234,6 +1252,7 @@ proc findChild*(node: KdlNode, name: string): Option[KdlNode] =
 proc hasChild*(node: KdlNode, name: string): bool =
   ## Check if node has a child with given name.
   runnableExamples:
+    import kdl
     let doc = parseKdl("server { host \"localhost\" }")
     let server = doc.findNode("server").get
     assert server.hasChild("host")
@@ -1248,6 +1267,7 @@ proc childVal*(node: KdlNode, name: string): Option[KdlVal] =
   ## Get first argument value from named child node.
   ## This is the most common access pattern for config files.
   runnableExamples:
+    import kdl
     let doc = parseKdl("server { host \"localhost\"; port 8080 }")
     let server = doc.findNode("server").get
     assert server.childVal("host").get.kString == "localhost"
@@ -1264,6 +1284,7 @@ proc childVal*(node: KdlNode, name: string): Option[KdlVal] =
 proc childString*(node: KdlNode, name: string, default: string): string =
   ## Get string value from named child, or return default if missing/wrong type.
   runnableExamples:
+    import kdl
     let doc = parseKdl("config { name \"MyApp\" }")
     let cfg = doc.findNode("config").get
     assert cfg.childString("name", "Unknown") == "MyApp"
@@ -1281,6 +1302,7 @@ proc childString*(node: KdlNode, name: string, default: string): string =
 proc childInt*(node: KdlNode, name: string, default: int64): int64 =
   ## Get integer value from named child, or return default if missing/wrong type.
   runnableExamples:
+    import kdl
     let doc = parseKdl("config { port 8080 }")
     let cfg = doc.findNode("config").get
     assert cfg.childInt("port", 3000) == 8080
@@ -1299,6 +1321,7 @@ proc childFloat*(node: KdlNode, name: string, default: float64): float64 =
   ## Get float value from named child, or return default if missing/wrong type.
   ## Also accepts integer values and converts them to float.
   runnableExamples:
+    import kdl
     let doc = parseKdl("config { ratio 0.75; count 10 }")
     let cfg = doc.findNode("config").get
     assert cfg.childFloat("ratio", 0.0) == 0.75
@@ -1319,6 +1342,7 @@ proc childFloat*(node: KdlNode, name: string, default: float64): float64 =
 proc childBool*(node: KdlNode, name: string, default: bool): bool =
   ## Get boolean value from named child, or return default if missing/wrong type.
   runnableExamples:
+    import kdl
     let doc = parseKdl("config { enabled #true }")
     let cfg = doc.findNode("config").get
     assert cfg.childBool("enabled", false) == true

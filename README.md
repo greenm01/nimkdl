@@ -2,34 +2,37 @@
 
 A KDL 2.0 document parser for Nim.
 
-![Tests](https://img.shields.io/badge/tests-100%25%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/spec%20tests-335%2F338-brightgreen)
 ![Nim](https://img.shields.io/badge/nim-2.0%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Features
 
-- **100% KDL 2.0 Spec Compliance** (670/670 official tests passing)
-- **High Performance** (2.3x faster than kdl-rs in benchmarks)
-- **Full Unicode Support** (identifiers, whitespace, escapes)
-- **Robust Parsing** (multiline strings, slashdash, type annotations)
-- **Encoder/Decoder** (serialize Nim objects to/from KDL)
-- **Minimal Dependencies** (graphemes, unicodedb, bigints)
+- Passes 335 of the 338 official KDL 2.0 tests (see below)
+- Full Unicode support in identifiers, whitespace, and escapes
+- Multiline strings, slashdash comments, and type annotations
+- Integers of any size; values beyond int64 parse as `BigInt`
+- Encoder and decoder for Nim objects
+- Three dependencies: graphemes, unicodedb, and bigints
+
+The three failing tests concern float output. `1e10` prints as `1.0E+10`,
+where one test expects `1E+10`, and floats are 64-bit, so `1.23E+1000`
+becomes `#inf` and `1.23E-1000` becomes `0.0`. The spec leaves number
+formatting to the parser.
 
 ## Performance
 
-nimkdl is highly optimized for speed while maintaining 100% spec compliance:
+Built with `-d:release`, nimkdl parses about 3 MB/s, or 17,000 parses a
+second of the 238-byte `Cargo.kdl`. Most of that time goes to memory
+allocation, which is the next thing to fix.
 
-- **2.3x faster** than kdl-rs (Rust) overall throughput
-- **10.8K operations/sec** average (vs 4.7K for kdl-rs)
-- **27.8K ops/s** on small files (Cargo.kdl)
-- **33-55% faster** on typical configuration files
-
-Optimizations include zero-copy string slicing, direct integer parsing, ASCII fast-paths, and aggressive compiler optimizations. See [BENCHMARK_COMPARISON.md](BENCHMARK_COMPARISON.md) for detailed results.
-
-**Run benchmarks:**
 ```bash
 nim c -r -d:release benchmark.nim
 ```
+
+[BENCHMARK_COMPARISON.md](BENCHMARK_COMPARISON.md) compares an older build
+with kdl-rs. That build used `-ffast-math`, which nimkdl dropped because it
+breaks `#nan`.
 
 ## Installation
 
@@ -233,7 +236,7 @@ Or view the inline documentation in the source files.
 
 ## Credits
 
-Core parser rewritten for 100% KDL 2.0 spec compliance with [Claude Code](https://claude.com/claude-code).
+Core parser rewritten for KDL 2.0 spec compliance with [Claude Code](https://claude.com/claude-code).
 
 Built upon the foundation of [kdl-nim](https://github.com/Patitotective/kdl-nim) by Patitotective, which provides the encoder, decoder, XiK/JiK, and type system infrastructure.
 

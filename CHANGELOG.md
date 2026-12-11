@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.1.2] - 2026-12-11
+
+### Fixed
+- Integers beyond int64 parse as `KBigInt` instead of crashing.
+- Hex, octal, and binary literals that fit in int64 parse as integers, so
+  `kInt` and the decoder accept them.
+- Signed hex, octal, and binary literals such as `-0x10` parse.
+- Strings accept `\u{...}` escapes of control characters and bidi marks.
+- `pretty` escapes names, keys, and tags that contain quotes, backslashes, or
+  control characters, and quotes `true`, `false`, and `null`.
+- Built values equal parsed ones: `initKVal(1) == parseKdl("n 1")[0].args[0]`.
+- The decoder reads enums from parsed integers.
+- `kInt` raises `KdlError`, not `RangeDefect`, for `uint64` values too big for
+  int64.
+- `setTo` converts between number kinds, as documented.
+- `nimble docs` runs again.
+
+### Changed
+- Dropped `-d:danger`, `-march=native`, and `-ffast-math` from the nimble
+  file. `-ffast-math` printed `#nan` as `nan`.
+- Synced the test suite with kdl-org/kdl. Three float-formatting tests are
+  skipped as known differences.
+- Corrected the README's compliance and performance figures.
+
 ## [2.1.1] - 2026-10-18
 
 ### Changed

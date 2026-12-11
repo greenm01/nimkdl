@@ -12,8 +12,10 @@
   control characters, and quotes `true`, `false`, and `null`.
 - Built values equal parsed ones: `initKVal(1) == parseKdl("n 1")[0].args[0]`.
 - The decoder reads enums from parsed integers.
-- `kInt` raises `KdlError`, not `RangeDefect`, for `uint64` values too big for
-  int64.
+- Integer accessors, setters, and `get` raise `KdlError` when a value doesn't
+  fit, instead of crashing with `RangeDefect`.
+- Accessor errors name the kinds involved: "expected a string, got an
+  integer".
 - `setTo` converts between number kinds, as documented.
 - `nimble docs` runs again.
 - On Nim 2.0, `Option` fields now decode and encode; they always came back

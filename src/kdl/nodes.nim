@@ -203,14 +203,76 @@ proc isDateTime*(val: KdlVal): bool =
 proc isDuration*(val: KdlVal): bool =
   val.kind == KDuration
 
+# ----- Conversion Helpers -----
+
+proc kindName(val: KdlVal): string =
+  ## A readable name for val's kind, for error messages.
+  case val.kind
+  of KString: "a string"
+  of KFloat, KFloat32, KFloat64: "a float"
+  of KBool: "a bool"
+  of KNull: "null"
+  of KEmpty: "an empty value"
+  of KInt, KInt8, KInt16, KInt32, KInt64, KUInt8, KUInt16, KUInt32, KUInt64:
+    "an integer"
+  of KBigInt: "an integer too big for 64 bits"
+  of KDate: "a date"
+  of KTime: "a time"
+  of KDateTime: "a date-time"
+  of KDuration: "a duration"
+
+template expectKind(val: KdlVal, cond: bool, what: string) =
+  if not cond:
+    fail "expected " & what & ", got " & val.kindName
+
+func signedParts(i: int64): tuple[negative: bool, magnitude: uint64] =
+  if i < 0: (true, uint64(-(i + 1)) + 1) else: (false, uint64(i))
+
+func partsOf(x: SomeInteger): tuple[negative: bool, magnitude: uint64] =
+  when x is SomeUnsignedInt: (false, x.uint64) else: signedParts(x.int64)
+
+proc intParts(val: KdlVal): tuple[negative: bool, magnitude: uint64] =
+  ## Sign and magnitude of any fixed-size integer kind.
+  case val.kind
+  of KInt: signedParts(val.num)
+  of KInt8: signedParts(val.i8)
+  of KInt16: signedParts(val.i16)
+  of KInt32: signedParts(val.i32)
+  of KInt64: signedParts(val.i64)
+  of KUInt8: (false, val.u8.uint64)
+  of KUInt16: (false, val.u16.uint64)
+  of KUInt32: (false, val.u32.uint64)
+  of KUInt64: (false, val.u64)
+  else: fail "expected an integer, got " & val.kindName
+
+proc fromParts[T: SomeInteger](negative: bool, magnitude: uint64): T =
+  ## Converts a sign and magnitude to T, raising KdlError if it doesn't fit.
+  template tooBig() =
+    fail (if negative: "-" else: "") & $magnitude & " doesn't fit in " & $T
+  when T is SomeUnsignedInt:
+    if (negative and magnitude != 0) or magnitude > uint64(high(T)):
+      tooBig()
+    T(magnitude)
+  else:
+    let limit = uint64(high(T)) + (if negative: 1'u64 else: 0'u64)
+    if magnitude > limit:
+      tooBig()
+    if not negative: T(magnitude)
+    elif magnitude == uint64(high(T)) + 1: low(T)
+    else: -T(magnitude)
+
+proc toInteger[T: SomeInteger](val: KdlVal): T =
+  let (negative, magnitude) = intParts(val)
+  fromParts[T](negative, magnitude)
+
 # ----- Type Accessors -----
 
 proc kString*(val: KdlVal): string =
-  check val.isString()
+  val.expectKind(val.isString, "a string")
   val.str
 
 proc kFloat*(val: KdlVal): float =
-  check val.isFloat()
+  val.expectKind(val.isFloat, "a float")
   case val.kind
   of KFloat:
     val.fnum
@@ -222,7 +284,7 @@ proc kFloat*(val: KdlVal): float =
     raise newException(ValueError, "Not a float type")
 
 proc kFloat32*(val: KdlVal): float32 =
-  check val.isFloat()
+  val.expectKind(val.isFloat, "a float")
   case val.kind
   of KFloat:
     val.fnum.float32
@@ -234,7 +296,7 @@ proc kFloat32*(val: KdlVal): float32 =
     raise newException(ValueError, "Not a float type")
 
 proc kFloat64*(val: KdlVal): float64 =
-  check val.isFloat()
+  val.expectKind(val.isFloat, "a float")
   case val.kind
   of KFloat:
     val.fnum
@@ -246,240 +308,50 @@ proc kFloat64*(val: KdlVal): float64 =
     raise newException(ValueError, "Not a float type")
 
 proc kBool*(val: KdlVal): bool =
-  check val.isBool()
+  val.expectKind(val.isBool, "a bool")
   val.boolean
 
 proc kInt*(val: KdlVal): int64 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num
-  of KInt8:
-    val.i8.int64
-  of KInt16:
-    val.i16.int64
-  of KInt32:
-    val.i32.int64
-  of KInt64:
-    val.i64
-  of KUInt8:
-    val.u8.int64
-  of KUInt16:
-    val.u16.int64
-  of KUInt32:
-    val.u32.int64
-  of KUInt64:
-    check val.u64 <= uint64(high(int64)), "value doesn't fit in int64"
-    val.u64.int64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[int64](val)
 
 proc kInt8*(val: KdlVal): int8 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num.int8
-  of KInt8:
-    val.i8
-  of KInt16:
-    val.i16.int8
-  of KInt32:
-    val.i32.int8
-  of KInt64:
-    val.i64.int8
-  of KUInt8:
-    val.u8.int8
-  of KUInt16:
-    val.u16.int8
-  of KUInt32:
-    val.u32.int8
-  of KUInt64:
-    val.u64.int8
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[int8](val)
 
 proc kInt16*(val: KdlVal): int16 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num.int16
-  of KInt8:
-    val.i8.int16
-  of KInt16:
-    val.i16
-  of KInt32:
-    val.i32.int16
-  of KInt64:
-    val.i64.int16
-  of KUInt8:
-    val.u8.int16
-  of KUInt16:
-    val.u16.int16
-  of KUInt32:
-    val.u32.int16
-  of KUInt64:
-    val.u64.int16
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[int16](val)
 
 proc kInt32*(val: KdlVal): int32 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num.int32
-  of KInt8:
-    val.i8.int32
-  of KInt16:
-    val.i16.int32
-  of KInt32:
-    val.i32
-  of KInt64:
-    val.i64.int32
-  of KUInt8:
-    val.u8.int32
-  of KUInt16:
-    val.u16.int32
-  of KUInt32:
-    val.u32.int32
-  of KUInt64:
-    val.u64.int32
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[int32](val)
 
 proc kInt64*(val: KdlVal): int64 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num
-  of KInt8:
-    val.i8.int64
-  of KInt16:
-    val.i16.int64
-  of KInt32:
-    val.i32.int64
-  of KInt64:
-    val.i64
-  of KUInt8:
-    val.u8.int64
-  of KUInt16:
-    val.u16.int64
-  of KUInt32:
-    val.u32.int64
-  of KUInt64:
-    val.u64.int64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[int64](val)
 
 proc kUInt8*(val: KdlVal): uint8 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num.uint8
-  of KInt8:
-    val.i8.uint8
-  of KInt16:
-    val.i16.uint8
-  of KInt32:
-    val.i32.uint8
-  of KInt64:
-    val.i64.uint8
-  of KUInt8:
-    val.u8
-  of KUInt16:
-    val.u16.uint8
-  of KUInt32:
-    val.u32.uint8
-  of KUInt64:
-    val.u64.uint8
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[uint8](val)
 
 proc kUInt16*(val: KdlVal): uint16 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num.uint16
-  of KInt8:
-    val.i8.uint16
-  of KInt16:
-    val.i16.uint16
-  of KInt32:
-    val.i32.uint16
-  of KInt64:
-    val.i64.uint16
-  of KUInt8:
-    val.u8.uint16
-  of KUInt16:
-    val.u16
-  of KUInt32:
-    val.u32.uint16
-  of KUInt64:
-    val.u64.uint16
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[uint16](val)
 
 proc kUInt32*(val: KdlVal): uint32 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num.uint32
-  of KInt8:
-    val.i8.uint32
-  of KInt16:
-    val.i16.uint32
-  of KInt32:
-    val.i32.uint32
-  of KInt64:
-    val.i64.uint32
-  of KUInt8:
-    val.u8.uint32
-  of KUInt16:
-    val.u16.uint32
-  of KUInt32:
-    val.u32
-  of KUInt64:
-    val.u64.uint32
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[uint32](val)
 
 proc kUInt64*(val: KdlVal): uint64 =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num.uint64
-  of KInt8:
-    val.i8.uint64
-  of KInt16:
-    val.i16.uint64
-  of KInt32:
-    val.i32.uint64
-  of KInt64:
-    val.i64.uint64
-  of KUInt8:
-    val.u8.uint64
-  of KUInt16:
-    val.u16.uint64
-  of KUInt32:
-    val.u32.uint64
-  of KUInt64:
-    val.u64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  toInteger[uint64](val)
 
 proc date*(val: KdlVal): string =
-  check val.isDate()
+  val.expectKind(val.isDate, "a date")
   val.date
 
 proc time*(val: KdlVal): string =
-  check val.isTime()
+  val.expectKind(val.isTime, "a time")
   val.time
 
 proc dateTime*(val: KdlVal): string =
-  check val.isDateTime()
+  val.expectKind(val.isDateTime, "a date-time")
   val.datetime
 
 proc duration*(val: KdlVal): string =
-  check val.isDuration()
+  val.expectKind(val.isDuration, "a duration")
   val.duration
 
 proc get*[T: Value](val: KdlVal, x: typedesc[T]): T =
@@ -541,38 +413,43 @@ proc get*[T: Value](val: KdlVal, x: typedesc[T]): T =
       of KEmpty:
         "empty"
   elif T is SomeNumber or T is range:
-    check val.isFloat or val.isInt
-
-    result =
-      case val.kind
-      of KInt:
-        T(val.num)
-      of KInt8:
-        T(val.i8)
-      of KInt16:
-        T(val.i16)
-      of KInt32:
-        T(val.i32)
-      of KInt64:
-        T(val.i64)
-      of KUInt8:
-        T(val.u8)
-      of KUInt16:
-        T(val.u16)
-      of KUInt32:
-        T(val.u32)
-      of KUInt64:
-        T(val.u64)
-      of KFloat:
-        T(val.fnum)
-      of KFloat32:
-        T(val.f32)
-      of KFloat64:
-        T(val.f64)
+    val.expectKind(val.isFloat or val.isInt, "a number")
+    when T is Ordinal:
+      # Integers convert exactly; floats truncate toward zero
+      var negative: bool
+      var magnitude: uint64
+      if val.isInt:
+        let parts = intParts(val)
+        negative = parts.negative
+        magnitude = parts.magnitude
       else:
-        raise newException(ValueError, "Not a numeric type")
+        let f = trunc(val.kFloat64())
+        if f.isNaN or abs(f) >= 18446744073709551616.0:
+          fail $val.kFloat64() & " doesn't fit in " & $T
+        negative = f < 0
+        magnitude = uint64(abs(f))
+      when T is SomeInteger:
+        result = fromParts[T](negative, magnitude)
+      else:
+        let i = fromParts[int64](negative, magnitude)
+        if i < T.low.int64 or i > T.high.int64:
+          fail $i & " is outside " & $T
+        result = T(i)
+    else:
+      var f: float64
+      if val.isFloat:
+        f = val.kFloat64()
+      else:
+        let parts = intParts(val)
+        f = if parts.negative: -float64(parts.magnitude) else: float64(parts.magnitude)
+      when T is SomeFloat:
+        result = T(f)
+      else:
+        if f < T.low.float64 or f > T.high.float64:
+          fail $f & " is outside " & $T
+        result = T(f)
   elif T is bool:
-    check val.isBool
+    val.expectKind(val.isBool, "a bool")
 
     result = val.boolean
   else:
@@ -581,11 +458,11 @@ proc get*[T: Value](val: KdlVal, x: typedesc[T]): T =
 # ----- Setters -----
 
 proc setString*(val: var KdlVal, x: string) =
-  check val.isString()
+  val.expectKind(val.isString, "a string")
   val.str = x
 
 proc setFloat*(val: var KdlVal, x: SomeFloat) =
-  check val.isFloat()
+  val.expectKind(val.isFloat, "a float")
   case val.kind
   of KFloat:
     val.fnum = x
@@ -597,7 +474,7 @@ proc setFloat*(val: var KdlVal, x: SomeFloat) =
     raise newException(ValueError, "Not a float type")
 
 proc setFloat32*(val: var KdlVal, x: float32) =
-  check val.isFloat()
+  val.expectKind(val.isFloat, "a float")
   case val.kind
   of KFloat:
     val.fnum = x.float
@@ -609,7 +486,7 @@ proc setFloat32*(val: var KdlVal, x: float32) =
     raise newException(ValueError, "Not a float type")
 
 proc setFloat64*(val: var KdlVal, x: float64) =
-  check val.isFloat()
+  val.expectKind(val.isFloat, "a float")
   case val.kind
   of KFloat:
     val.fnum = x
@@ -621,239 +498,62 @@ proc setFloat64*(val: var KdlVal, x: float64) =
     raise newException(ValueError, "Not a float type")
 
 proc setBool*(val: var KdlVal, x: bool) =
-  check val.isBool()
+  val.expectKind(val.isBool, "a bool")
   val.boolean = x
 
 proc setInt*(val: var KdlVal, x: SomeInteger) =
-  check val.isInt()
+  ## Sets val to x, keeping val's integer kind. Raises KdlError if x doesn't fit.
+  let (negative, magnitude) = partsOf(x)
   case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  of KInt: val.num = fromParts[int64](negative, magnitude)
+  of KInt8: val.i8 = fromParts[int8](negative, magnitude)
+  of KInt16: val.i16 = fromParts[int16](negative, magnitude)
+  of KInt32: val.i32 = fromParts[int32](negative, magnitude)
+  of KInt64: val.i64 = fromParts[int64](negative, magnitude)
+  of KUInt8: val.u8 = fromParts[uint8](negative, magnitude)
+  of KUInt16: val.u16 = fromParts[uint16](negative, magnitude)
+  of KUInt32: val.u32 = fromParts[uint32](negative, magnitude)
+  of KUInt64: val.u64 = fromParts[uint64](negative, magnitude)
+  else: fail "expected an integer, got " & val.kindName
 
 proc setInt8*(val: var KdlVal, x: int8) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setInt16*(val: var KdlVal, x: int16) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setInt32*(val: var KdlVal, x: int32) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setInt64*(val: var KdlVal, x: int64) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setUInt8*(val: var KdlVal, x: uint8) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setUInt16*(val: var KdlVal, x: uint16) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setUInt32*(val: var KdlVal, x: uint32) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x
-  of KUInt64:
-    val.u64 = x.uint64
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setUInt64*(val: var KdlVal, x: uint64) =
-  check val.isInt()
-  case val.kind
-  of KInt:
-    val.num = x.int64
-  of KInt8:
-    val.i8 = x.int8
-  of KInt16:
-    val.i16 = x.int16
-  of KInt32:
-    val.i32 = x.int32
-  of KInt64:
-    val.i64 = x.int64
-  of KUInt8:
-    val.u8 = x.uint8
-  of KUInt16:
-    val.u16 = x.uint16
-  of KUInt32:
-    val.u32 = x.uint32
-  of KUInt64:
-    val.u64 = x
-  else:
-    raise newException(ValueError, "Not an integer type")
+  val.setInt(x)
 
 proc setDate*(val: var KdlVal, x: string) =
-  check val.isDate()
+  val.expectKind(val.isDate, "a date")
   val.date = x
 
 proc setTime*(val: var KdlVal, x: string) =
-  check val.isTime()
+  val.expectKind(val.isTime, "a time")
   val.time = x
 
 proc setDateTime*(val: var KdlVal, x: string) =
-  check val.isDateTime()
+  val.expectKind(val.isDateTime, "a date-time")
   val.datetime = x
 
 proc setDuration*(val: var KdlVal, x: string) =
-  check val.isDuration()
+  val.expectKind(val.isDuration, "a duration")
   val.duration = x
 
 proc setTo*[T: Value](val: var KdlVal, x: T) =
@@ -1054,17 +754,6 @@ proc `$`*(doc: KdlDoc): string =
     if e < doc.high:
       result.add "\n"
 
-proc intParts(val: KdlVal): tuple[negative: bool, magnitude: uint64] =
-  ## Sign and magnitude, for comparing integer kinds without overflow.
-  case val.kind
-  of KUInt8: (false, val.u8.uint64)
-  of KUInt16: (false, val.u16.uint64)
-  of KUInt32: (false, val.u32.uint64)
-  of KUInt64: (false, val.u64)
-  else:
-    let i = val.kInt()
-    if i < 0: (true, uint64(-(i + 1)) + 1) else: (false, uint64(i))
-
 proc `==`*(val1, val2: KdlVal): bool =
   ## Checks if val1 and val2 hold the same value. Integers compare across
   ## integer kinds and floats across float kinds, so `initKVal(1)` equals a
@@ -1127,7 +816,7 @@ proc `==`*[T: Value](val: KdlVal, x: T): bool =
     assert initKVal(true) == true
 
   when T is string:
-    check val.isString or val.isDate or val.isTime or val.isDateTime or val.isDuration
+    val.expectKind(val.isString or val.isDate or val.isTime or val.isDateTime or val.isDuration, "a string")
     case val.kind
     of KString:
       result = val.str == x
@@ -1142,13 +831,13 @@ proc `==`*[T: Value](val: KdlVal, x: T): bool =
     else:
       result = false # Should not happen due to check
   elif T is SomeInteger:
-    check val.isInt
+    val.expectKind(val.isInt, "an integer")
     result = val.kInt() == x.int64
   elif T is SomeFloat:
-    check val.isFloat
+    val.expectKind(val.isFloat, "a float")
     result = val.kFloat() == x.float
   elif T is bool:
-    check val.isBool
+    val.expectKind(val.isBool, "a bool")
     result = val.kBool() == x
   else:
     {.error: "== is not implemented for " & $typeof(T).}

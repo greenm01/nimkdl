@@ -151,6 +151,29 @@ suite "Regressions":
     check pkg == Pkg(name: "kdl", license: some("MIT"), authors: some(@["a", "b"]))
     check encodeKdlDoc(pkg).decodeKdl(Pkg) == pkg
 
+  test "Narrowing raises KdlError, not a defect":
+    let big = parseKdl("n 300")[0].args[0]
+    expect(KdlError): discard big.kInt8
+    expect(KdlError): discard big.get(uint8)
+    expect(KdlError): discard initKVal(-1).kUInt8
+    expect(KdlError): discard parseKdl("n 1e300")[0].args[0].get(int)
+    expect(KdlError): discard initKVal(11).get(range[0 .. 10])
+    var small = initKInt8(1)
+    expect(KdlError): small.setInt(300)
+    check parseKdl("n -128")[0].args[0].kInt8 == -128
+    check initKVal(255).get(uint8) == 255
+    check initKVal(3.9).get(int) == 3
+    check initKVal(-3.9).get(int) == -3
+    check initKVal(high(uint64)).kUInt64 == high(uint64)
+    check initKVal(low(int64)).kInt64 == low(int64)
+
+  test "Accessor errors name the kinds":
+    try:
+      discard initKVal(5).kString
+      fail()
+    except KdlError as e:
+      check e.msg == "expected a string, got an integer"
+
 suite "README":
   # Issue #1: the README's examples had drifted from the API
   let root = currentSourcePath().parentDir().parentDir()

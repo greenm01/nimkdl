@@ -22,10 +22,9 @@ formatting to the parser.
 
 ## Performance
 
-Built with `-d:release`, nimkdl parses about 20 MB/s, or 136,000 parses a
-second of the 238-byte `Cargo.kdl`. That's about ten times faster than kdl-rs,
-though kdl-rs does more: it keeps every comment and space so it can write a
-file back unchanged.
+Built with `-d:release` on a Ryzen 7 5850U laptop, nimkdl parses about
+20 MB/s. That's about ten times faster than kdl-rs, though kdl-rs does more:
+it keeps every comment and space so it can write a file back unchanged.
 
 ```bash
 nim c -r -d:release benchmark.nim

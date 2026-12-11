@@ -1,0 +1,36 @@
+nimTitle	combinator	kdl/combinator.html	module src/kdl/combinator		0
+nim	Span	kdl/combinator.html#Span	object Span		10
+nim	ParseError	kdl/combinator.html#ParseError	object ParseError		15
+nim	Parser	kdl/combinator.html#Parser	type Parser		22
+nim	ParseResult	kdl/combinator.html#ParseResult	object ParseResult		28
+nim	initSpan	kdl/combinator.html#initSpan,int,int	proc initSpan(start, len: int): Span		39
+nim	initParser	kdl/combinator.html#initParser,string	proc initParser(source: string): Parser		42
+nim	initParseError	kdl/combinator.html#initParseError,Span,Option[string],Option[string],Option[string]	proc initParseError(span: Span; message: Option[string] = none(string);\n               label: Option[string] = none(string);\n               help: Option[string] = none(string)): ParseError		46
+nim	success	kdl/combinator.html#success,sinkT,int	proc success[T](value: sink T; endPos: int): ParseResult[T]		54
+nim	failure	kdl/combinator.html#failure	proc failure[T](): ParseResult[T]		58
+nim	atEnd	kdl/combinator.html#atEnd,Parser	proc atEnd(p: Parser): bool		64
+nim	peek	kdl/combinator.html#peek,Parser,int	proc peek(p: Parser; offset: int = 0): Option[char]		68
+nim	peekStr	kdl/combinator.html#peekStr,Parser,int	proc peekStr(p: Parser; len: int): Option[string]		76
+nim	advance	kdl/combinator.html#advance,Parser,int	proc advance(p: Parser; count: int = 1)		83
+nim	span	kdl/combinator.html#span,Parser,int	proc span(p: Parser; start: int): Span		87
+nim	addError	kdl/combinator.html#addError,Parser,ParseError	proc addError(p: Parser; error: ParseError)		91
+nim	addError	kdl/combinator.html#addError,Parser,string,string,string	proc addError(p: Parser; message: string; label: string = ""; help: string = "")		95
+nim	isNewline	kdl/combinator.html#isNewline,char	proc isNewline(c: char): bool		106
+nim	isUnicodeSpace	kdl/combinator.html#isUnicodeSpace,Rune	proc isUnicodeSpace(r: Rune): bool		111
+nim	isDisallowedCodePoint	kdl/combinator.html#isDisallowedCodePoint,Rune	proc isDisallowedCodePoint(r: Rune): bool		137
+nim	isIdentifierChar	kdl/combinator.html#isIdentifierChar,char	proc isIdentifierChar(c: char): bool		153
+nim	tryChar	kdl/combinator.html#tryChar,Parser,char	proc tryChar(p: Parser; expected: char): ParseResult[char]		160
+nim	lookingAt	kdl/combinator.html#lookingAt,Parser,string	proc lookingAt(p: Parser; expected: string): bool		172
+nim	tryStr	kdl/combinator.html#tryStr,Parser,string	proc tryStr(p: Parser; expected: string): ParseResult[bool]		176
+nim	expect	kdl/combinator.html#expect,Parser,char	proc expect(p: Parser; expected: char): ParseResult[char]		183
+nim	expectStr	kdl/combinator.html#expectStr,Parser,string	proc expectStr(p: Parser; expected: string): ParseResult[bool]		197
+nim	takeWhile	kdl/combinator.html#takeWhile,Parser,proc(char)	proc takeWhile(p: Parser; predicate: proc (c: char): bool): string		205
+nim	takeWhileRune	kdl/combinator.html#takeWhileRune,Parser,proc(Rune)	proc takeWhileRune(p: Parser; predicate: proc (r: Rune): bool): string		216
+nim	take	kdl/combinator.html#take,Parser,int	proc take(p: Parser; count: int): Option[string]		229
+nim	optional	kdl/combinator.html#optional,Parser,proc(Parser)	proc optional[T](p: Parser; parser: proc (p: Parser): ParseResult[T]): ParseResult[\n    Option[T]]		239
+nim	alt	kdl/combinator.html#alt,Parser,varargs[proc(Parser)]	proc alt[T](p: Parser; parsers: varargs[proc (p: Parser): ParseResult[T]]): ParseResult[\n    T]		250
+nim	repeatZeroOrMore	kdl/combinator.html#repeatZeroOrMore,Parser,proc(Parser)	proc repeatZeroOrMore[T](p: Parser; parser: proc (p: Parser): ParseResult[T]): ParseResult[\n    seq[T]]		261
+nim	repeatOneOrMore	kdl/combinator.html#repeatOneOrMore,Parser,proc(Parser)	proc repeatOneOrMore[T](p: Parser; parser: proc (p: Parser): ParseResult[T]): ParseResult[\n    seq[T]]		274
+nim	peekParser	kdl/combinator.html#peekParser,Parser,proc(Parser)	proc peekParser[T](p: Parser; parser: proc (p: Parser): ParseResult[T]): ParseResult[\n    T]		292
+nim	notParser	kdl/combinator.html#notParser,Parser,proc(Parser)	proc notParser(p: Parser; parser: proc (p: Parser): ParseResult[bool]): ParseResult[\n    bool]		299
+nimgrp	adderror	kdl/combinator.html#addError-procs-all	proc		91

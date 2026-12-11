@@ -1,0 +1,12 @@
+nimTitle	prefs	prefs.html	module src/kdl/prefs		0
+nim	initKPrefs	prefs.html#initKPrefs,string,KdlDoc	proc initKPrefs(path: string; default: KdlDoc; stream = false): KdlPrefs[KdlDoc]		79
+nim	initKPrefs	prefs.html#initKPrefs,string,T	proc initKPrefs[T](path: string; default: T; stream = false): KdlPrefs[T]		90
+nim	save	prefs.html#save,KdlPrefs[KdlDoc]	proc save(prefs: KdlPrefs[KdlDoc])		101
+nim	save	prefs.html#save,KdlPrefs[auto]	proc save(prefs: KdlPrefs[auto])		106
+nim	removeFile	prefs.html#removeFile,KdlPrefs[auto]	proc removeFile(prefs: KdlPrefs[auto])		111
+nim	`[]`	prefs.html#[].t,KdlPrefs[auto],	template `[]`(prefs: KdlPrefs[auto]; field): untyped		116
+nim	`[]=`	prefs.html#[]=.t,KdlPrefs[auto],,	template `[]=`(prefs: KdlPrefs[auto]; field, val): untyped		120
+nim	`{}`	prefs.html#{}.t,KdlPrefs[auto],	template `{}`(prefs: KdlPrefs[auto]; field): untyped		124
+nimgrp	initkprefs	prefs.html#initKPrefs-procs-all	proc		79
+nimgrp	save	prefs.html#save-procs-all	proc		101
+heading	Prefs	prefs.html#prefs	  Prefs		0

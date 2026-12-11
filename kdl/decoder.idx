@@ -1,0 +1,55 @@
+nimTitle	decoder	kdl/decoder.html	module src/kdl/decoder		0
+nim	initHookKdl	kdl/decoder.html#initHookKdl,ref.T	proc initHookKdl[T](v: var ref T)		309
+nim	initHookKdl	kdl/decoder.html#initHookKdl,T	proc initHookKdl[T](v: var T)		310
+nim	enumHookKdl	kdl/decoder.html#enumHookKdl,int,T	proc enumHookKdl[T: enum](a: int; v: var T)		311
+nim	enumHookKdl	kdl/decoder.html#enumHookKdl,string,T	proc enumHookKdl[T: enum](a: string; v: var T)		312
+nim	enumHookKdl	kdl/decoder.html#enumHookKdl,KdlVal,	proc enumHookKdl(a: KdlVal; v: var enum)		313
+nim	postHookKdl	kdl/decoder.html#postHookKdl,auto	proc postHookKdl(v: var auto)		314
+nim	renameHookKdl	kdl/decoder.html#renameHookKdl,typedesc,string	proc renameHookKdl(a: typedesc; fieldName: var string)		315
+nim	decodeInitKdl	kdl/decoder.html#decodeInitKdl,auto	proc decodeInitKdl(v: var auto)		316
+nim	decodeEnumKdl	kdl/decoder.html#decodeEnumKdl,auto,T	proc decodeEnumKdl[T: enum](a: auto; v: var T)		317
+nim	decodePostKdl	kdl/decoder.html#decodePostKdl,auto	proc decodePostKdl(v: var auto)		318
+nim	decodeRenameKdl	kdl/decoder.html#decodeRenameKdl,typedesc,string	proc decodeRenameKdl(a: typedesc; fieldName: string): string		319
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlSome,typedesc[T]	proc decodeKdl[T](a: KdlSome; _: typedesc[T]): T		321
+nim	decodeKdl	kdl/decoder.html#decodeKdl,T,T	proc decodeKdl[T: KdlSome](a: T; v: var T)		322
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,auto,string	proc decodeKdl(a: KdlDoc; v: var auto; name: string)		324
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,typedesc[T],string	proc decodeKdl[T](a: KdlDoc; _: typedesc[T]; name: string): T		325
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,Object	proc decodeKdl(a: KdlDoc; v: var Object)		326
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,List	proc decodeKdl(a: KdlDoc; v: var List)		327
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,SomeTable[string,T]	proc decodeKdl[T](a: KdlDoc; v: var SomeTable[string, T])		328
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,StringTableRef	proc decodeKdl(a: KdlDoc; v: var StringTableRef)		329
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,SomeSet[T]	proc decodeKdl[T](a: KdlDoc; v: var SomeSet[T])		330
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,set[T]	proc decodeKdl[T: Ordinal](a: KdlDoc; v: var set[T])		331
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlDoc,ref.T	proc decodeKdl[T](a: KdlDoc; v: var ref T)		332
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,Object	proc decodeKdl(a: KdlNode; v: var Object)		334
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,List	proc decodeKdl(a: KdlNode; v: var List)		335
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,SomeTable[string,T]	proc decodeKdl[T](a: KdlNode; v: var SomeTable[string, T])		336
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,StringTableRef	proc decodeKdl(a: KdlNode; v: var StringTableRef)		337
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,SomeSet[T]	proc decodeKdl[T](a: KdlNode; v: var SomeSet[T])		338
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,set[T]	proc decodeKdl[T: Ordinal](a: KdlNode; v: var set[T])		339
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,Option[T]	proc decodeKdl[T](a: KdlNode; v: var Option[T])		340
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,ref.T	proc decodeKdl[T](a: KdlNode; v: var ref T)		341
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,auto	proc decodeKdl(a: KdlNode; v: var auto)		342
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,T	proc decodeKdl[T: Value](a: KdlVal; v: var T)		344
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,T_2	proc decodeKdl[T: enum](a: KdlVal; v: var T)		345
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,char	proc decodeKdl(a: KdlVal; v: var char)		346
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,T_3	proc decodeKdl[T: array](a: KdlVal; v: var T)		348
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,seq[T]	proc decodeKdl[T: not KdlNode](a: KdlVal; v: var seq[T])		349
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,SomeSet[T]	proc decodeKdl[T](a: KdlVal; v: var SomeSet[T])		350
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,Object	proc decodeKdl(a: KdlVal; v: var Object)		351
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,SomeTable	proc decodeKdl(a: KdlVal; v: var SomeTable)		352
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,set[T]	proc decodeKdl[T: Ordinal](a: KdlVal; v: var set[T])		353
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,Option[T]	proc decodeKdl[T](a: KdlVal; v: var Option[T])		354
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,ref.T	proc decodeKdl[T](a: KdlVal; v: var ref T)		355
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlVal,T_4	proc decodeKdl[T: KdlNode or KdlDoc](a: KdlVal; v: var T)		356
+nim	decodeKdl	kdl/decoder.html#decodeKdl,KdlNode,KdlNode	proc decodeKdl(a: KdlNode; v: var KdlNode)		691
+nimgrp	decodekdl	kdl/decoder.html#decodeKdl-procs-all	proc		321
+nimgrp	inithookkdl	kdl/decoder.html#initHookKdl-procs-all	proc		309
+nimgrp	enumhookkdl	kdl/decoder.html#enumHookKdl-procs-all	proc		311
+heading	Decoder	kdl/decoder.html#decoder	  Decoder		0
+heading	Custom Hooks	kdl/decoder.html#decoder-custom-hooks	   Custom Hooks		0
+heading	Init hook	kdl/decoder.html#custom-hooks-init-hook	    Init hook		0
+heading	Post hook	kdl/decoder.html#custom-hooks-post-hook	    Post hook		0
+heading	Enum hook	kdl/decoder.html#custom-hooks-enum-hook	    Enum hook		0
+heading	Rename hook	kdl/decoder.html#custom-hooks-rename-hook	    Rename hook		0
+heading	Decode hook	kdl/decoder.html#custom-hooks-decode-hook	    Decode hook		0

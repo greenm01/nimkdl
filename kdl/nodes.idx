@@ -1,0 +1,137 @@
+nimTitle	nodes	kdl/nodes.html	module src/kdl/nodes		0
+nim	initKNode	kdl/nodes.html#initKNode,string,openArray[KdlVal],openArray[KdlNode]	proc initKNode(name: string; tag = string.none;\n          args: openArray[KdlVal] = newSeq[KdlVal]();\n          props = initTable[string, KdlVal]();\n          children: openArray[KdlNode] = newSeq[KdlNode]()): KdlNode		11
+nim	initKVal	kdl/nodes.html#initKVal,string	proc initKVal(val: string; tag = string.none): KdlVal		20
+nim	initKVal	kdl/nodes.html#initKVal,SomeFloat	proc initKVal(val: SomeFloat; tag = string.none): KdlVal		23
+nim	initKVal	kdl/nodes.html#initKVal,float32	proc initKVal(val: float32; tag = string.none): KdlVal		26
+nim	initKVal	kdl/nodes.html#initKVal,float64	proc initKVal(val: float64; tag = string.none): KdlVal		29
+nim	initKVal	kdl/nodes.html#initKVal,bool	proc initKVal(val: bool; tag = string.none): KdlVal		32
+nim	initKVal	kdl/nodes.html#initKVal	proc initKVal(val: typeof(nil); tag = string.none): KdlVal		35
+nim	initKVal	kdl/nodes.html#initKVal,SomeInteger	proc initKVal(val: SomeInteger; tag = string.none): KdlVal		38
+nim	initKVal	kdl/nodes.html#initKVal,int8	proc initKVal(val: int8; tag = string.none): KdlVal		41
+nim	initKVal	kdl/nodes.html#initKVal,int16	proc initKVal(val: int16; tag = string.none): KdlVal		44
+nim	initKVal	kdl/nodes.html#initKVal,int32	proc initKVal(val: int32; tag = string.none): KdlVal		47
+nim	initKVal	kdl/nodes.html#initKVal,int64	proc initKVal(val: int64; tag = string.none): KdlVal		50
+nim	initKVal	kdl/nodes.html#initKVal,uint8	proc initKVal(val: uint8; tag = string.none): KdlVal		53
+nim	initKVal	kdl/nodes.html#initKVal,uint16	proc initKVal(val: uint16; tag = string.none): KdlVal		56
+nim	initKVal	kdl/nodes.html#initKVal,uint32	proc initKVal(val: uint32; tag = string.none): KdlVal		59
+nim	initKVal	kdl/nodes.html#initKVal,uint64	proc initKVal(val: uint64; tag = string.none): KdlVal		62
+nim	initKVal	kdl/nodes.html#initKVal,string,KValKind	proc initKVal(val: string; k: KValKind; tag = string.none): KdlVal		66
+nim	initKVal	kdl/nodes.html#initKVal,KdlVal	proc initKVal(val: KdlVal): KdlVal		79
+nim	initKString	kdl/nodes.html#initKString	proc initKString(val = string.default; tag = string.none): KdlVal		82
+nim	initKFloat	kdl/nodes.html#initKFloat,SomeFloat	proc initKFloat(val: SomeFloat = float.default; tag = string.none): KdlVal		85
+nim	initKFloat32	kdl/nodes.html#initKFloat32,float32	proc initKFloat32(val: float32 = float32.default; tag = string.none): KdlVal		88
+nim	initKFloat64	kdl/nodes.html#initKFloat64,float64	proc initKFloat64(val: float64 = float64.default; tag = string.none): KdlVal		91
+nim	initKBool	kdl/nodes.html#initKBool	proc initKBool(val = bool.default; tag = string.none): KdlVal		94
+nim	initKNull	kdl/nodes.html#initKNull	proc initKNull(tag = string.none): KdlVal		97
+nim	initKInt	kdl/nodes.html#initKInt,SomeInteger	proc initKInt(val: SomeInteger = int64.default; tag = string.none): KdlVal		100
+nim	initKInt8	kdl/nodes.html#initKInt8,int8	proc initKInt8(val: int8 = int8.default; tag = string.none): KdlVal		103
+nim	initKInt16	kdl/nodes.html#initKInt16,int16	proc initKInt16(val: int16 = int16.default; tag = string.none): KdlVal		106
+nim	initKInt32	kdl/nodes.html#initKInt32,int32	proc initKInt32(val: int32 = int32.default; tag = string.none): KdlVal		109
+nim	initKInt64	kdl/nodes.html#initKInt64,int64	proc initKInt64(val: int64 = int64.default; tag = string.none): KdlVal		112
+nim	initKUInt8	kdl/nodes.html#initKUInt8,uint8	proc initKUInt8(val: uint8 = uint8.default; tag = string.none): KdlVal		115
+nim	initKUInt16	kdl/nodes.html#initKUInt16,uint16	proc initKUInt16(val: uint16 = uint16.default; tag = string.none): KdlVal		118
+nim	initKUInt32	kdl/nodes.html#initKUInt32,uint32	proc initKUInt32(val: uint32 = uint32.default; tag = string.none): KdlVal		121
+nim	initKUInt64	kdl/nodes.html#initKUInt64,uint64	proc initKUInt64(val: uint64 = uint64.default; tag = string.none): KdlVal		124
+nim	initKBigInt	kdl/nodes.html#initKBigInt,BigInt	proc initKBigInt(val: BigInt; tag = string.none): KdlVal		127
+nim	initKDate	kdl/nodes.html#initKDate,string	proc initKDate(val: string = string.default; tag = string.none): KdlVal		130
+nim	initKTime	kdl/nodes.html#initKTime,string	proc initKTime(val: string = string.default; tag = string.none): KdlVal		133
+nim	initKDateTime	kdl/nodes.html#initKDateTime,string	proc initKDateTime(val: string = string.default; tag = string.none): KdlVal		136
+nim	initKDuration	kdl/nodes.html#initKDuration,string	proc initKDuration(val: string = string.default; tag = string.none): KdlVal		139
+nim	isString	kdl/nodes.html#isString,KdlVal	proc isString(val: KdlVal): bool		144
+nim	isFloat	kdl/nodes.html#isFloat,KdlVal	proc isFloat(val: KdlVal): bool		147
+nim	isFloat32	kdl/nodes.html#isFloat32,KdlVal	proc isFloat32(val: KdlVal): bool		150
+nim	isFloat64	kdl/nodes.html#isFloat64,KdlVal	proc isFloat64(val: KdlVal): bool		153
+nim	isBool	kdl/nodes.html#isBool,KdlVal	proc isBool(val: KdlVal): bool		156
+nim	isInt	kdl/nodes.html#isInt,KdlVal	proc isInt(val: KdlVal): bool		159
+nim	isInt8	kdl/nodes.html#isInt8,KdlVal	proc isInt8(val: KdlVal): bool		164
+nim	isInt16	kdl/nodes.html#isInt16,KdlVal	proc isInt16(val: KdlVal): bool		167
+nim	isInt32	kdl/nodes.html#isInt32,KdlVal	proc isInt32(val: KdlVal): bool		170
+nim	isInt64	kdl/nodes.html#isInt64,KdlVal	proc isInt64(val: KdlVal): bool		173
+nim	isUInt8	kdl/nodes.html#isUInt8,KdlVal	proc isUInt8(val: KdlVal): bool		176
+nim	isUInt16	kdl/nodes.html#isUInt16,KdlVal	proc isUInt16(val: KdlVal): bool		179
+nim	isUInt32	kdl/nodes.html#isUInt32,KdlVal	proc isUInt32(val: KdlVal): bool		182
+nim	isUInt64	kdl/nodes.html#isUInt64,KdlVal	proc isUInt64(val: KdlVal): bool		185
+nim	isNull	kdl/nodes.html#isNull,KdlVal	proc isNull(val: KdlVal): bool		188
+nim	isEmpty	kdl/nodes.html#isEmpty,KdlVal	proc isEmpty(val: KdlVal): bool		191
+nim	isDate	kdl/nodes.html#isDate,KdlVal	proc isDate(val: KdlVal): bool		194
+nim	isTime	kdl/nodes.html#isTime,KdlVal	proc isTime(val: KdlVal): bool		197
+nim	isDateTime	kdl/nodes.html#isDateTime,KdlVal	proc isDateTime(val: KdlVal): bool		200
+nim	isDuration	kdl/nodes.html#isDuration,KdlVal	proc isDuration(val: KdlVal): bool		203
+nim	kString	kdl/nodes.html#kString,KdlVal	proc kString(val: KdlVal): string		270
+nim	kFloat	kdl/nodes.html#kFloat,KdlVal	proc kFloat(val: KdlVal): float		274
+nim	kFloat32	kdl/nodes.html#kFloat32,KdlVal	proc kFloat32(val: KdlVal): float32		286
+nim	kFloat64	kdl/nodes.html#kFloat64,KdlVal	proc kFloat64(val: KdlVal): float64		298
+nim	kBool	kdl/nodes.html#kBool,KdlVal	proc kBool(val: KdlVal): bool		310
+nim	kInt	kdl/nodes.html#kInt,KdlVal	proc kInt(val: KdlVal): int64		314
+nim	kInt8	kdl/nodes.html#kInt8,KdlVal	proc kInt8(val: KdlVal): int8		317
+nim	kInt16	kdl/nodes.html#kInt16,KdlVal	proc kInt16(val: KdlVal): int16		320
+nim	kInt32	kdl/nodes.html#kInt32,KdlVal	proc kInt32(val: KdlVal): int32		323
+nim	kInt64	kdl/nodes.html#kInt64,KdlVal	proc kInt64(val: KdlVal): int64		326
+nim	kUInt8	kdl/nodes.html#kUInt8,KdlVal	proc kUInt8(val: KdlVal): uint8		329
+nim	kUInt16	kdl/nodes.html#kUInt16,KdlVal	proc kUInt16(val: KdlVal): uint16		332
+nim	kUInt32	kdl/nodes.html#kUInt32,KdlVal	proc kUInt32(val: KdlVal): uint32		335
+nim	kUInt64	kdl/nodes.html#kUInt64,KdlVal	proc kUInt64(val: KdlVal): uint64		338
+nim	date	kdl/nodes.html#date,KdlVal	proc date(val: KdlVal): string		341
+nim	time	kdl/nodes.html#time,KdlVal	proc time(val: KdlVal): string		345
+nim	dateTime	kdl/nodes.html#dateTime,KdlVal	proc dateTime(val: KdlVal): string		349
+nim	duration	kdl/nodes.html#duration,KdlVal	proc duration(val: KdlVal): string		353
+nim	get	kdl/nodes.html#get,KdlVal,typedesc[T]	proc get[T: Value](val: KdlVal; x: typedesc[T]): T		357
+nim	setString	kdl/nodes.html#setString,KdlVal,string	proc setString(val: var KdlVal; x: string)		460
+nim	setFloat	kdl/nodes.html#setFloat,KdlVal,SomeFloat	proc setFloat(val: var KdlVal; x: SomeFloat)		464
+nim	setFloat32	kdl/nodes.html#setFloat32,KdlVal,float32	proc setFloat32(val: var KdlVal; x: float32)		476
+nim	setFloat64	kdl/nodes.html#setFloat64,KdlVal,float64	proc setFloat64(val: var KdlVal; x: float64)		488
+nim	setBool	kdl/nodes.html#setBool,KdlVal,bool	proc setBool(val: var KdlVal; x: bool)		500
+nim	setInt	kdl/nodes.html#setInt,KdlVal,SomeInteger	proc setInt(val: var KdlVal; x: SomeInteger)		504
+nim	setInt8	kdl/nodes.html#setInt8,KdlVal,int8	proc setInt8(val: var KdlVal; x: int8)		519
+nim	setInt16	kdl/nodes.html#setInt16,KdlVal,int16	proc setInt16(val: var KdlVal; x: int16)		522
+nim	setInt32	kdl/nodes.html#setInt32,KdlVal,int32	proc setInt32(val: var KdlVal; x: int32)		525
+nim	setInt64	kdl/nodes.html#setInt64,KdlVal,int64	proc setInt64(val: var KdlVal; x: int64)		528
+nim	setUInt8	kdl/nodes.html#setUInt8,KdlVal,uint8	proc setUInt8(val: var KdlVal; x: uint8)		531
+nim	setUInt16	kdl/nodes.html#setUInt16,KdlVal,uint16	proc setUInt16(val: var KdlVal; x: uint16)		534
+nim	setUInt32	kdl/nodes.html#setUInt32,KdlVal,uint32	proc setUInt32(val: var KdlVal; x: uint32)		537
+nim	setUInt64	kdl/nodes.html#setUInt64,KdlVal,uint64	proc setUInt64(val: var KdlVal; x: uint64)		540
+nim	setDate	kdl/nodes.html#setDate,KdlVal,string	proc setDate(val: var KdlVal; x: string)		543
+nim	setTime	kdl/nodes.html#setTime,KdlVal,string	proc setTime(val: var KdlVal; x: string)		547
+nim	setDateTime	kdl/nodes.html#setDateTime,KdlVal,string	proc setDateTime(val: var KdlVal; x: string)		551
+nim	setDuration	kdl/nodes.html#setDuration,KdlVal,string	proc setDuration(val: var KdlVal; x: string)		555
+nim	setTo	kdl/nodes.html#setTo,KdlVal,T	proc setTo[T: Value](val: var KdlVal; x: T)		559
+nim	`$`	kdl/nodes.html#$,KdlVal	proc `$`(val: KdlVal): string		593
+nim	inline	kdl/nodes.html#inline,KdlDoc	proc inline(doc: KdlDoc): string		672
+nim	inline	kdl/nodes.html#inline,KdlNode	proc inline(node: KdlNode): string		674
+nim	`$`	kdl/nodes.html#$,KdlNode	proc `$`(node: KdlNode): string		753
+nim	`$`	kdl/nodes.html#$,KdlDoc	proc `$`(doc: KdlDoc): string		757
+nim	`==`	kdl/nodes.html#==,KdlVal,KdlVal	proc `==`(val1, val2: KdlVal): bool		761
+nim	`==`	kdl/nodes.html#==,KdlVal,T	proc `==`[T: Value](val: KdlVal; x: T): bool		815
+nim	`==`	kdl/nodes.html#==,KdlNode,KdlNode	proc `==`(node1, node2: KdlNode): bool		849
+nim	`[]`	kdl/nodes.html#[],KdlNode,string	proc `[]`(node: KdlNode; key: string): KdlVal		853
+nim	`[]`	kdl/nodes.html#[],KdlNode,string_2	proc `[]`(node: var KdlNode; key: string): var KdlVal		857
+nim	`[]=`	kdl/nodes.html#[]=,KdlNode,string,KdlVal	proc `[]=`(node: var KdlNode; key: string; val: KdlVal)		861
+nim	contains	kdl/nodes.html#contains,KdlNode,string	proc contains(node: KdlNode; key: string): bool		865
+nim	contains	kdl/nodes.html#contains,KdlNode,KdlVal	proc contains(node: KdlNode; val: KdlVal): bool		869
+nim	contains	kdl/nodes.html#contains,KdlNode,KdlNode	proc contains(node: KdlNode; child: KdlNode): bool		873
+nim	contains	kdl/nodes.html#contains,KdlDoc,string	proc contains(doc: KdlDoc; name: string): bool		877
+nim	add	kdl/nodes.html#add,KdlNode,KdlVal	proc add(node: var KdlNode; val: KdlVal)		883
+nim	add	kdl/nodes.html#add,KdlNode,KdlNode	proc add(node: var KdlNode; child: KdlNode)		888
+nim	findFirst	kdl/nodes.html#findFirst,KdlDoc,string	proc findFirst(doc: KdlDoc; name: string): int		893
+nim	findLast	kdl/nodes.html#findLast,KdlDoc,string	proc findLast(doc: KdlDoc; name: string): int		902
+nim	find	kdl/nodes.html#find,KdlDoc,string	proc find(doc: KdlDoc; name: string): seq[KdlNode]		910
+nim	findNode	kdl/nodes.html#findNode,KdlDoc,string	proc findNode(doc: KdlDoc; name: string): Option[KdlNode]		918
+nim	findChild	kdl/nodes.html#findChild,KdlNode,string	proc findChild(node: KdlNode; name: string): Option[KdlNode]		931
+nim	hasChild	kdl/nodes.html#hasChild,KdlNode,string	proc hasChild(node: KdlNode; name: string): bool		945
+nim	childVal	kdl/nodes.html#childVal,KdlNode,string	proc childVal(node: KdlNode; name: string): Option[KdlVal]		959
+nim	childString	kdl/nodes.html#childString,KdlNode,string,string	proc childString(node: KdlNode; name: string; default: string): string		977
+nim	childInt	kdl/nodes.html#childInt,KdlNode,string,int64	proc childInt(node: KdlNode; name: string; default: int64): int64		995
+nim	childFloat	kdl/nodes.html#childFloat,KdlNode,string,float64	proc childFloat(node: KdlNode; name: string; default: float64): float64		1013
+nim	childBool	kdl/nodes.html#childBool,KdlNode,string,bool	proc childBool(node: KdlNode; name: string; default: bool): bool		1035
+nim	toKdlVal	kdl/nodes.html#toKdlVal.m,untyped	macro toKdlVal(body: untyped): KdlVal		1116
+nim	toKdlNode	kdl/nodes.html#toKdlNode.m,untyped	macro toKdlNode(body: untyped): KdlNode		1122
+nim	toKdlDoc	kdl/nodes.html#toKdlDoc.m,untyped	macro toKdlDoc(body: untyped): KdlDoc		1144
+nim	toKdlArgs	kdl/nodes.html#toKdlArgs.m,varargs[untyped]	macro toKdlArgs(args: varargs[untyped]): untyped		1171
+nim	toKdlProps	kdl/nodes.html#toKdlProps.m,untyped	macro toKdlProps(props: untyped): Table[string, KdlVal]		1184
+nimgrp	initkval	kdl/nodes.html#initKVal-procs-all	proc		20
+nimgrp	[]	kdl/nodes.html#[]-procs-all	proc		853
+nimgrp	==	kdl/nodes.html#==-procs-all	proc		761
+nimgrp	inline	kdl/nodes.html#inline-procs-all	proc		672
+nimgrp	contains	kdl/nodes.html#contains-procs-all	proc		865
+nimgrp	add	kdl/nodes.html#add-procs-all	proc		883
+nimgrp	$	kdl/nodes.html#$-procs-all	proc		593

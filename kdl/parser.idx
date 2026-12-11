@@ -1,0 +1,3 @@
+nimTitle	parser	kdl/parser.html	module src/kdl/parser		0
+nim	parseKdl	kdl/parser.html#parseKdl,string	proc parseKdl(source: string): KdlDoc		1505
+nim	parseKdlFile	kdl/parser.html#parseKdlFile,string	proc parseKdlFile(path: string): KdlDoc		1527

@@ -1,0 +1,31 @@
+nimTitle	encoder	kdl/encoder.html	module src/kdl/encoder		0
+nim	encodeKdlDoc	kdl/encoder.html#encodeKdlDoc,auto	proc encodeKdlDoc(a: auto): KdlDoc		93
+nim	encodeKdlNode	kdl/encoder.html#encodeKdlNode,auto,string	proc encodeKdlNode(a: auto; name: string): KdlNode		94
+nim	encodeKdlVal	kdl/encoder.html#encodeKdlVal,auto	proc encodeKdlVal(a: auto): KdlVal		95
+nim	encodeKdl	kdl/encoder.html#encodeKdl,ref,KdlSome	proc encodeKdl(a: ref; v: var KdlSome)		96
+nim	encodeKdl	kdl/encoder.html#encodeKdl,KdlDoc,KdlDoc	proc encodeKdl(a: KdlDoc; v: var KdlDoc)		98
+nim	encodeKdl	kdl/encoder.html#encodeKdl,List,KdlDoc	proc encodeKdl(a: List; v: var KdlDoc)		99
+nim	encodeKdl	kdl/encoder.html#encodeKdl,,KdlDoc	proc encodeKdl(a: SomeTable[string, auto] or StringTableRef; v: var KdlDoc)		100
+nim	encodeKdl	kdl/encoder.html#encodeKdl,SomeSet[auto],KdlDoc	proc encodeKdl(a: SomeSet[auto]; v: var KdlDoc)		101
+nim	encodeKdl	kdl/encoder.html#encodeKdl,set[T],KdlDoc	proc encodeKdl[T: Ordinal](a: set[T]; v: var KdlDoc)		102
+nim	encodeKdl	kdl/encoder.html#encodeKdl,Object,KdlDoc	proc encodeKdl(a: Object; v: var KdlDoc)		103
+nim	encodeKdl	kdl/encoder.html#encodeKdl,KdlNode,KdlNode,string	proc encodeKdl(a: KdlNode; v: var KdlNode; name: string)		105
+nim	encodeKdl	kdl/encoder.html#encodeKdl,KdlDoc,KdlNode,string	proc encodeKdl(a: KdlDoc; v: var KdlNode; name: string)		106
+nim	encodeKdl	kdl/encoder.html#encodeKdl,KdlVal,KdlNode,string	proc encodeKdl(a: KdlVal; v: var KdlNode; name: string)		107
+nim	encodeKdl	kdl/encoder.html#encodeKdl,List,KdlNode,string	proc encodeKdl(a: List; v: var KdlNode; name: string)		108
+nim	encodeKdl	kdl/encoder.html#encodeKdl,set[T],KdlNode,string	proc encodeKdl[T: Ordinal](a: set[T]; v: var KdlNode; name: string)		109
+nim	encodeKdl	kdl/encoder.html#encodeKdl,,KdlNode,string	proc encodeKdl(a: SomeTable[string, auto] or SomeSet[auto]; v: var KdlNode;\n          name: string)		110
+nim	encodeKdl	kdl/encoder.html#encodeKdl,StringTableRef,KdlNode,string	proc encodeKdl(a: StringTableRef; v: var KdlNode; name: string)		111
+nim	encodeKdl	kdl/encoder.html#encodeKdl,Option[auto],KdlNode,string	proc encodeKdl(a: Option[auto]; v: var KdlNode; name: string)		112
+nim	encodeKdl	kdl/encoder.html#encodeKdl,Object,KdlNode,string	proc encodeKdl(a: Object; v: var KdlNode; name: string)		113
+nim	encodeKdl	kdl/encoder.html#encodeKdl,auto,KdlNode,string	proc encodeKdl(a: auto; v: var KdlNode; name: string)		114
+nim	encodeKdl	kdl/encoder.html#encodeKdl,KdlVal,KdlVal	proc encodeKdl(a: KdlVal; v: var KdlVal)		116
+nim	encodeKdl	kdl/encoder.html#encodeKdl,Value,KdlVal	proc encodeKdl(a: Value; v: var KdlVal)		117
+nim	encodeKdl	kdl/encoder.html#encodeKdl,cstring,KdlVal	proc encodeKdl(a: cstring; v: var KdlVal)		118
+nim	encodeKdl	kdl/encoder.html#encodeKdl,char,KdlVal	proc encodeKdl(a: char; v: var KdlVal)		119
+nim	encodeKdl	kdl/encoder.html#encodeKdl,,KdlVal	proc encodeKdl(a: enum; v: var KdlVal)		120
+nim	encodeKdl	kdl/encoder.html#encodeKdl,List,KdlVal	proc encodeKdl(a: List; v: var KdlVal)		121
+nim	encodeKdl	kdl/encoder.html#encodeKdl,Option[auto],KdlVal	proc encodeKdl(a: Option[auto]; v: var KdlVal)		122
+nimgrp	encodekdl	kdl/encoder.html#encodeKdl-procs-all	proc		96
+heading	Encoder	kdl/encoder.html#encoder	  Encoder		0
+heading	Custom Encode Hooks	kdl/encoder.html#encoder-custom-encode-hooks	   Custom Encode Hooks		0

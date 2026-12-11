@@ -223,12 +223,9 @@ echo jikNode.pretty()
 echo jikNode.toJson()
 ```
 
-For complete API reference, generate documentation locally:
-```bash
-nimble docs
-```
-
-Or view the inline documentation in the source files.
+The API reference is at
+[greenm01.github.io/nimkdl](https://greenm01.github.io/nimkdl/). To build it
+locally, run `nimble docs`.
 
 ## Credits
 

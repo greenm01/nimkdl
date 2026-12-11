@@ -40,6 +40,7 @@ nimble install nimkdl
 ## Quick Start
 
 ```nim
+import std/options
 import kdl
 
 # Parse KDL from string
@@ -53,9 +54,14 @@ let doc = parseKdl("""
 
 # Access nodes and values
 echo doc[0].name  # "server"
-echo doc[0].children[0].args[0].getString()  # "localhost"
-echo doc[0].children[1].args[0].getInt()  # 8080
-echo doc[0].children[2].args[0].getBool()  # true
+echo doc[0].children[0].args[0].kString()  # "localhost"
+echo doc[0].children[1].args[0].kInt()  # 8080
+echo doc[0].children[2].args[0].kBool()  # true
+
+# Or use the navigation helpers
+let server = doc.findNode("server").get
+echo server.childString("host", "")  # "localhost"
+echo server.childInt("port", 80)  # 8080
 
 # Pretty print
 echo doc.pretty()
@@ -150,7 +156,7 @@ server {
 ### Encoding/Decoding Nim Objects
 
 ```nim
-import kdl, kdl/[encoder, decoder]
+import kdl
 
 type
   Config = object
@@ -173,12 +179,12 @@ let config = Config(
   database: DatabaseConfig(driver: "postgres", host: "db.local", port: 5432)
 )
 
-let kdl = encode(config)
-echo kdl.pretty()
+let doc = encodeKdlDoc(config)
+echo doc.pretty()
 
 # Decode KDL to Nim object
-let parsed = parseKdl(readFile("config.kdl"))
-let loadedConfig = parsed.decode(Config)
+let loaded = parseKdl(doc.pretty()).decodeKdl(Config)
+assert loaded == config
 ```
 
 ### Building Documents Programmatically
@@ -188,38 +194,34 @@ import kdl
 
 let doc = toKdlDoc:
   server(host = "localhost", port = 8080):
-    ssl #true
-    workers 4
+    ssl(true)
+    workers(4)
 
-  (log-level)"info"
-  users "alice" "bob"
+  timeout[i32](30)
+  users("alice", "bob")
 
 echo doc.pretty()
 ```
 
 ### XiK and JiK
 
-Convert between KDL and XML/JSON:
+Convert between KDL and XML/JSON (these modules are not re-exported by `import kdl`):
 
 ```nim
-import kdl/[xik, jik]
+import std/[json, xmlparser, xmltree]
+import kdl, kdl/[xik, jik]
 
 # XML-in-KDL
-let xmlDoc = parseXik("""
-  html {
-    body {
-      p "Hello, World!"
-    }
-  }
-""")
+let xml = parseXml("<html><body><p>Hello, World!</p></body></html>")
+let xikNode = xml.toKdl()
+echo xikNode.pretty()
+echo xikNode.toXml()
 
 # JSON-in-KDL
-let jsonDoc = parseJik("""
-  - object {
-    - "name" "Alice"
-    - "age" 30
-  }
-""")
+let data = parseJson("""{"name": "Alice", "age": 30}""")
+let jikNode = data.toKdl()
+echo jikNode.pretty()
+echo jikNode.toJson()
 ```
 
 For complete API reference, generate documentation locally:

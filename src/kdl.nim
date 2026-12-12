@@ -191,6 +191,24 @@ proc prettyFloat(f: float): string =
   else:
     result = s
 
+proc writtenFloat(val: KdlVal): string =
+  ## The parsed literal of a float in exponent form, normalized to an
+  ## uppercase E and a signed exponent: 1e10 prints as 1E+10. Empty when
+  ## there is no literal, it has no exponent, or the value was changed.
+  let text = val.floatText
+  let e = text.find({'e', 'E'})
+  if e < 0:
+    return ""
+  try:
+    if parseFloat(text) != val.kFloat64():
+      return ""
+  except ValueError:
+    return ""
+  var exponent = text[e + 1 .. ^1]
+  if exponent.len == 0 or exponent[0] notin {'+', '-'}:
+    exponent = "+" & exponent
+  text[0 ..< e] & "E" & exponent
+
 proc pretty*(val: KdlVal): string =
   if val.tag.isSome:
     result = &"({val.tag.get.prettyIdent})"
@@ -199,7 +217,10 @@ proc pretty*(val: KdlVal): string =
     case val.kind
     of KFloat:
       let f = val.kFloat()
-      if classify(f) == fcInf:
+      let written = val.writtenFloat()
+      if written.len > 0:
+        written
+      elif classify(f) == fcInf:
         "#inf"
       elif classify(f) == fcNegInf:
         "#-inf"
@@ -249,7 +270,10 @@ proc pretty*(val: KdlVal): string =
         prettyFloat(f)
     of KFloat64:
       let f = val.f64
-      if classify(f) == fcInf:
+      let written = val.writtenFloat()
+      if written.len > 0:
+        written
+      elif classify(f) == fcInf:
         "#inf"
       elif classify(f) == fcNegInf:
         "#-inf"

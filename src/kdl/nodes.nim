@@ -463,6 +463,7 @@ proc setString*(val: var KdlVal, x: string) =
 
 proc setFloat*(val: var KdlVal, x: SomeFloat) =
   val.expectKind(val.isFloat, "a float")
+  val.floatText = ""
   case val.kind
   of KFloat:
     val.fnum = x
@@ -475,6 +476,7 @@ proc setFloat*(val: var KdlVal, x: SomeFloat) =
 
 proc setFloat32*(val: var KdlVal, x: float32) =
   val.expectKind(val.isFloat, "a float")
+  val.floatText = ""
   case val.kind
   of KFloat:
     val.fnum = x.float
@@ -487,6 +489,7 @@ proc setFloat32*(val: var KdlVal, x: float32) =
 
 proc setFloat64*(val: var KdlVal, x: float64) =
   val.expectKind(val.isFloat, "a float")
+  val.floatText = ""
   case val.kind
   of KFloat:
     val.fnum = x

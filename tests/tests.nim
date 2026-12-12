@@ -1,19 +1,9 @@
-import std/[xmlparser, unittest, xmltree, json, os, osproc, strutils]
+import std/[xmlparser, unittest, xmltree, json, os, osproc, sequtils, strutils]
 
 import kdl
 import kdl/[jik, xik, prefs]
 
 let testsDir = currentSourcePath().parentDir() / "test_cases"
-
-# Official tests nimkdl fails. All concern float output, which the spec
-# leaves to the parser.
-const knownDifferences = [
-  # Expects 1E+10; other tests expect 1.0E+10
-  "no_decimal_exponent.kdl",
-  # Out of float64 range
-  "sci_notation_large.kdl",
-  "sci_notation_small.kdl",
-]
 
 suite "spec":
   for kind, path in walkDir(testsDir / "input"):
@@ -22,10 +12,7 @@ suite "spec":
     let filename = path.splitPath.tail
     let expectedPath = testsDir / "expected_kdl" / filename
 
-    if filename in knownDifferences:
-      test "Known difference: " & filename:
-        skip()
-    elif fileExists(expectedPath):
+    if fileExists(expectedPath):
       test "Valid: " & filename:
         check readFile(expectedPath) == parseKdlFile(path).pretty()
     else:
@@ -195,6 +182,15 @@ suite "Regressions":
     check initKPrefs(path, Prefs(lang: lEn)).content == Prefs(lang: lEs, name: some("Pat"))
     p.removeFile()
     check not fileExists(path)
+
+  test "Floats print as written until changed in code":
+    var doc = parseKdl("node 1e10 1.23E+1000 1.23E-1000 2.5")
+    check doc[0].args.mapIt(it.pretty()) == @["1E+10", "1.23E+1000", "1.23E-1000", "2.5"]
+    check doc[0].args[1].kFloat() == Inf
+    check doc[0].args[0] == initKFloat(1e10)
+
+    doc[0].args[0].setFloat(2e10)
+    check doc[0].args[0].pretty() == "2.0E+10"
 
   test "Nodes carry their source spans":
     let doc = parseKdl("a 1\n\n  (t)b {\n    c; d\n  }\n", "x.kdl")

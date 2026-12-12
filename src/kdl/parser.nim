@@ -1070,8 +1070,11 @@ proc parseFloat(p: Parser): ParseResult[KdlVal] =
     return failure[KdlVal]()
 
   try:
-    let val = parseFloat(floatStr)
-    return success(initKFloat(val), p.pos)
+    var val = initKFloat(parseFloat(floatStr))
+    # Keep the literal: printing it back preserves the digits as written,
+    # including values beyond float64 such as 1.23E+1000.
+    val.floatText = floatStr
+    return success(val, p.pos)
   except:
     p.addError("Failed to parse float")
     return failure[KdlVal]()

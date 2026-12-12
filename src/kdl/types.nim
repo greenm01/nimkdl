@@ -32,6 +32,10 @@ type
 
   KdlVal* = object
     tag*: Option[string] # Type annotation
+    floatText*: string
+      ## A parsed float's literal, kept so printing preserves its digits,
+      ## even beyond float64 range. Empty for other values and for floats
+      ## set in code. Ignored by `==`.
 
     case kind*: KValKind
     of KString:

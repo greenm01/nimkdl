@@ -2,23 +2,22 @@
 
 A KDL 2.0 document parser for Nim.
 
-![Tests](https://img.shields.io/badge/spec%20tests-335%2F338-brightgreen)
+![Tests](https://img.shields.io/badge/spec%20tests-338%2F338-brightgreen)
 ![Nim](https://img.shields.io/badge/nim-2.0%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Features
 
-- Passes 335 of the 338 official KDL 2.0 tests (see below)
+- Passes all 338 official KDL 2.0 tests
 - Full Unicode support in identifiers, whitespace, and escapes
 - Multiline strings, slashdash comments, and type annotations
 - Integers of any size; values beyond int64 parse as `BigInt`
 - Encoder and decoder for Nim objects
 - Three dependencies: graphemes, unicodedb, and bigints
 
-The three failing tests concern float output. `1e10` prints as `1.0E+10`,
-where one test expects `1E+10`, and floats are 64-bit, so `1.23E+1000`
-becomes `#inf` and `1.23E-1000` becomes `0.0`. The spec leaves number
-formatting to the parser.
+Floats are 64-bit, but each parsed float keeps its literal, so `pretty`
+prints it back as written: `1e10` stays `1E+10`, and `1.23E+1000`, beyond
+float64's range, stays `1.23E+1000` rather than `#inf`.
 
 ## Performance
 
